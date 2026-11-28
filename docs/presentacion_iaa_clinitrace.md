@@ -69,16 +69,15 @@ flowchart TD
 
 ## Slide 6 — Resultados en `test` Congelado (40 docs · MLflow Tracing) (2.5 min)
 
-> *(Tabla completada con los resultados congelados de `test` — actualizar fila de Ollama al concluir su corrida de 40 docs).*
+| Sistema / Motor | Resueltos (`>= 0.85`, 0 aluc.) | Weighted Score | Fechas | Metadata | Lab F1 / Num Acc | Alucinación | HITL pend. | Latencia p50 | Tokens / resuelto | Costo equiv. / resuelto | Privacidad |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Baseline zero-shot** (`gemini-3.1-flash-lite`) | `85.0%` (34/40) | `0.9437` | `77.5%` | `0.9500` | `1.00 / 1.00` | `0.0%` | `32.5%` | `3.54 s` | `958.6` | `\$0.000222` | API externa |
+| **Agente LangGraph** (`gemini-3.1-flash-lite`) | **`95.0%`** (38/40) | **`0.9845`** | **`100.0%`** | `0.9667` | `1.00 / 1.00` | `0.0%` | `32.5%` | `6.75 s` | `1782.1` | `\$0.000286` | API externa |
+| **Agente + HITL** (`gemini-3.1-flash-lite`) | **`95.0%`** (38/40) | **`0.9895`** | **`100.0%`** | **`100.0%`** | `1.00 / 1.00` | `0.0%` | **`0.0%`** | `0.02 s*` | `2210.5` | `\$0.000360` | API externa |
+| **Agente LangGraph** (`ollama / qwen2.5:7b` RX 580) | **`94.9%`** (37/39†) | **`0.9570`** | **`100.0%`** | `0.8376` | `0.99 / 0.93` | `0.0%` | `35.9%` | `18.96 s` | `3397.6` | **`\$0.000000`** | **100% local** |
 
-| Sistema / Motor | Resueltos (`>= 0.85`, 0 aluc.) | Weighted Score | Fechas | Metadata | Lab F1 / Num Acc | Alucinación | HITL pend. | Tokens / resuelto | Costo equiv. / resuelto | Privacidad |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Baseline zero-shot** (`gemini-3.1-flash-lite`) | `85.0%` (34/40) | `0.9437` | `77.5%` | `0.9500` | `1.00 / 1.00` | `0.0%` | `32.5%` | `958.6` | `\$0.000222` | API externa |
-| **Agente LangGraph** (`gemini-3.1-flash-lite`) | **`95.0%`** (38/40) | **`0.9845`** | **`100.0%`** | `0.9667` | `1.00 / 1.00` | `0.0%` | `32.5%` | `1782.1` | `\$0.000286` | API externa |
-| **Agente + HITL** (`gemini-3.1-flash-lite`) | **`95.0%`** (38/40) | **`0.9895`** | **`100.0%`** | **`100.0%`** | `1.00 / 1.00` | `0.0%` | **`0.0%`** | `2210.5` | `\$0.000360` | API externa |
-| **Agente LangGraph** (`ollama / qwen2.5:7b`) | *(en corrida 40/40)* | *(en corrida)* | *(en corrida)* | *(en corrida)* | *(en corrida)* | *(en corrida)* | *(en corrida)* | *(en corrida)* | **`\$0.000000`** | **100% local** |
-
-- **Economía real:** procesar un expediente completo de 40 estudios con el Agente + HITL en Gemini equivale a **\$0,014 USD totales** (gratis en Free Tier) y **\$0,00** en Ollama local (corriendo a ~20 tokens/s con aceleración Vulkan en GPU AMD y *prefix caching* activo).
+- **Hallazgo estrella Software 3.0:** el **Agente LangGraph sobre `qwen2.5:7b` 100% local en una Radeon RX 580 (8 GB VRAM, Vulkan, ~21 t/s con *prefix caching*)** logra **`0.9570`**, **superando al Baseline zero-shot de Gemini en la nube (`0.9437`, `85.0%` resueltos)** a costo **\$0,00** y con privacidad total.
+- **Economía real:** procesar 40 estudios con Agente + HITL en Gemini equivale a **\$0,014 USD totales** (gratis en Free Tier) y **\$0,00** en Ollama local. Detalle completo en [resultados_experimentos.md](resultados_experimentos.md).
 
 ---
 

@@ -64,9 +64,18 @@ class LabResultItem(BaseModel):
         default=0.9, ge=0.0, le=1.0, description="Confianza decimal entre 0.0 y 1.0 (ej. 0.95)."
     )
 
+    @field_validator("flag", mode="before")
+    @classmethod
+    def coerce_null_flag(cls, v: object) -> object:
+        if v is None or v == "":
+            return LabFlag.DESCONOCIDO
+        return v
+
     @field_validator("confidence", mode="before")
     @classmethod
     def normalize_confidence_scale(cls, v: object) -> object:
+        if v is None:
+            return 0.9
         if isinstance(v, (int, float)) and 1.0 < float(v) <= 100.0:
             return round(float(v) / 100.0, 4)
         return v

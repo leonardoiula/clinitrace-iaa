@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes del proyecto se registran aquí.
 
+## [0.3.0] - 2026-11-28
+### Added
+- Evaluación final congelada sobre `test` (40 docs) trazada en MLflow comparando Baseline Gemini (`85.0%`), Agente Gemini (`95.0%`), Agente+HITL Gemini (`95.0%`, `100%` metadata) y Agente Ollama local `qwen2.5:7b` en Radeon RX 580 (`94.9%` sobre válidos, `0.9570` score, `\$0.00`).
+- Reporte experimental consolidado (`docs/resultados_experimentos.md`) y guion de presentación oral (`docs/presentacion_iaa_clinitrace.md`).
+- Reintentos exponenciales `tenacity` para errores `503/504/429`, modo `json_object` nativo para Ollama, coerción defensiva de `null` en contratos Pydantic, barra de progreso Rich y carga PDF página por página (`load_raw_document_pages`).
+
 ## [0.2.0-alpha] - 2026-11-28
 ### Added
 - Generador sintético de documentos clínicos argentinos (`dev=30`, `test=40`, auditoría de balance y cero solapamiento).
