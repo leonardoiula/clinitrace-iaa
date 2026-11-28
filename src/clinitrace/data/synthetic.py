@@ -34,6 +34,7 @@ LAB_PROVIDERS = [
     ("Centro Diagnóstico Norte", "norte_compacto", "informes@cdnorte.com.ar"),
     ("Hospital Universitario Central", "hospital_mail", "portalpacientes@huc.edu.ar"),
     ("Instituto Bioquímico Austral", "austral_pipes", "no-reply@bioaustral.com.ar"),
+    ("Laboratorio Rossi-Hidalgo (Sintético)", "comparativo_historico", "protocolos@labrh-sintetico.com.ar"),
 ]
 
 IMAGING_PROVIDERS = [
@@ -223,6 +224,22 @@ LAB_PANELS: list[tuple[str, str, list[str]]] = [
     ("Perfil Lipídico y Renal", "Cardiología", ["Colesterol Total", "Colesterol LDL", "Creatinina"]),
     ("Perfil Hormonal Basal", "Endocrinología", ["TSH", "Prolactina", "Cortisol Matutino", "Vitamina D"]),
     ("Rutina General y Orina", "Clínica Médica", ["Hemoglobina", "Glucemia", "Creatinina", "pH Urinario"]),
+    (
+        "Chequeo Integral Multipágina (Endocrino + Hemato + Metabólico)",
+        "Clínica Médica",
+        [
+            "TSH",
+            "T4 Libre",
+            "Hemoglobina",
+            "Hematocrito",
+            "Leucocitos",
+            "Ferritina",
+            "Vitamina D",
+            "Glucemia",
+            "HbA1c",
+            "Creatinina",
+        ],
+    ),
 ]
 
 IMAGING_TEMPLATES: list[dict[str, Any]] = [
@@ -334,6 +351,23 @@ NOISE_EMAILS: list[dict[str, str]] = [
             "Completá esta breve encuesta de 2 minutos para ayudarnos a mejorar."
         ),
     },
+    {
+        "subject": "Presupuesto y Factura de Laboratorio - TSH, T4 Libre y Hemograma",
+        "sender": "administracion@labbiosur.com.ar",
+        "body": (
+            "Estimada Valeria Mendoza: enviamos presupuesto administrativo para análisis particulares "
+            "de TSH ($9.500), T4 Libre ($11.200) y Hemograma Completo ($8.400). Total: $29.100. "
+            "Este correo corresponde únicamente a facturación y no incluye resultados bioquímicos."
+        ),
+    },
+    {
+        "subject": "Recordatorio Portal Pacientes - Cómo descargar tu Perfil Hormonal",
+        "sender": "soporte@cdnorte.com.ar",
+        "body": (
+            "Te recordamos que podés ver instructivos de ayuno para Glucemia, Insulina Basal y "
+            "Cortisol Matutino (8 hs de ayuno) en nuestra web. No contiene resultados médicos."
+        ),
+    },
 ]
 
 MONTHS_ES = [
@@ -383,8 +417,10 @@ def _build_lab_doc(
     provider_name, template_style, sender = rng.choice(LAB_PROVIDERS)
     matching_docs = [p for p in PHYSICIANS if p[1] == default_specialty]
     physician, specialty = rng.choice(matching_docs if matching_docs else PHYSICIANS)
-    use_comma = template_style in ("biosur_tabular", "austral_pipes")
+    use_comma = template_style in ("biosur_tabular", "austral_pipes", "comparativo_historico")
     date_str = _format_date(study_d, template_style, rng)
+    prev_date = study_d - timedelta(days=rng.randint(90, 180))
+    prev_date_str = prev_date.strftime("%d/%m/%Y")
 
     items: list[LabResultItem] = []
     result_lines: list[str] = []
@@ -409,7 +445,19 @@ def _build_lab_doc(
         flag = compute_lab_flag(val, spec["ref_min"], spec["ref_max"])
         flag_marker = " (*)" if flag in (LabFlag.ALTO, LabFlag.BAJO) else ""
 
-        if template_style == "biosur_tabular":
+        if template_style == "comparativo_historico":
+            # Valor histórico distractor distinto al actual (típico de laboratorios argentinos reales)
+            prev_val = round(val * rng.uniform(0.75, 1.35), spec["decimals"])
+            if abs(prev_val - val) < 0.05:
+                prev_val = round(val + 0.4, spec["decimals"])
+            if spec["decimals"] == 0:
+                prev_val = float(int(round(prev_val)))
+            prev_val_str = _format_num(prev_val, spec["decimals"], use_comma)
+            line = (
+                f"{raw_name:<30} | Actual: {val_str}{flag_marker} {unit} "
+                f"| Anterior ({prev_date_str}): {prev_val_str} {unit} | VR: {ref_text}"
+            )
+        elif template_style == "biosur_tabular":
             line = f"{raw_name:<34} {val_str}{flag_marker} {unit}    VR: {ref_text}"
         elif template_style == "norte_compacto":
             line = f"{raw_name}: {val_str} {unit} (Ref: {rmin_str} a {rmax_str}){flag_marker}"

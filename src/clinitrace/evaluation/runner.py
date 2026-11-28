@@ -1,10 +1,20 @@
-"""Orquestador de benchmark Software 3.0 con MLflow Tracing."""
+"""Orquestador de benchmark Software 3.0 con barra de progreso Rich y MLflow Tracing."""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
 from typing import Any, Literal
+
+from rich.progress import (
+    BarColumn,
+    MofNCompleteColumn,
+    Progress,
+    SpinnerColumn,
+    TextColumn,
+    TimeElapsedColumn,
+    TimeRemainingColumn,
+)
 
 from clinitrace.config import Settings
 from clinitrace.data.synthetic import load_split
@@ -25,6 +35,7 @@ def run_benchmark(
     enable_mlflow: bool = True,
     limit: int | None = None,
     output_dir: Path | None = None,
+    show_progress: bool = True,
 ) -> dict[str, Any]:
     """Corre evaluación reproducible sobre dev o test y registra métricas/trazas en MLflow."""
     docs = load_split(dataset_dir, split)
@@ -49,33 +60,77 @@ def run_benchmark(
 
     doc_scores: list[DocumentScore] = []
     errors: list[dict[str, str]] = []
+    run_name = f"{split}_{mode}_{chosen_provider}_{model_name or 'default'}_hitl-{hitl_mode}"
 
     def _execute_all() -> None:
-        for gt in docs:
-            try:
-                if mode == "baseline":
-                    out = run_baseline_extraction(
-                        raw_doc=gt.raw_document,
-                        settings=settings,
-                        provider=chosen_provider,
-                        model_name=model_name,
-                        use_cache=use_cache,
+        progress = Progress(
+            SpinnerColumn(),
+            TextColumn("[bold cyan]{task.description}"),
+            BarColumn(bar_width=28),
+            MofNCompleteColumn(),
+            TextColumn("[green]{task.fields[status]}"),
+            TimeElapsedColumn(),
+            TimeRemainingColumn(),
+            disable=not show_progress,
+        )
+        with progress:
+            task_id = progress.add_task(
+                f"{mode}:{chosen_provider} ({split})",
+                total=len(docs),
+                status="iniciando...",
+            )
+            for idx, gt in enumerate(docs, start=1):
+                progress.update(
+                    task_id,
+                    status=f"doc={gt.doc_id} | ok={len(doc_scores)} err={len(errors)}",
+                )
+                try:
+                    if mode == "baseline":
+                        out = run_baseline_extraction(
+                            raw_doc=gt.raw_document,
+                            settings=settings,
+                            provider=chosen_provider,
+                            model_name=model_name,
+                            use_cache=use_cache,
+                        )
+                    else:
+                        out = run_agent_ingestion(
+                            raw_doc=gt.raw_document,
+                            settings=settings,
+                            provider=chosen_provider,
+                            model_name=model_name,
+                            hitl_mode=hitl_mode,
+                            simulated_user_context=gt.simulated_user_context,
+                            use_cache=use_cache,
+                        )
+                    sc = score_document(gt, out)
+                    doc_scores.append(sc)
+                    running_avg = sum(s.weighted_score for s in doc_scores) / len(doc_scores)
+                    progress.update(
+                        task_id,
+                        advance=1,
+                        status=f"último={gt.doc_id} ({sc.weighted_score:.2f}) | avg={running_avg:.3f} | err={len(errors)}",
                     )
-                else:
-                    out = run_agent_ingestion(
-                        raw_doc=gt.raw_document,
-                        settings=settings,
-                        provider=chosen_provider,
-                        model_name=model_name,
-                        hitl_mode=hitl_mode,
-                        simulated_user_context=gt.simulated_user_context,
-                        use_cache=use_cache,
+                except Exception as exc:
+                    errors.append({"doc_id": gt.doc_id, "error": str(exc)})
+                    progress.update(
+                        task_id,
+                        advance=1,
+                        status=f"ERR {gt.doc_id} | ok={len(doc_scores)} err={len(errors)}",
                     )
-                doc_scores.append(score_document(gt, out))
-            except Exception as exc:
-                errors.append({"doc_id": gt.doc_id, "error": str(exc)})
+                # Flush periódico de progreso para logs no-TTY (CI / background tasks)
+                if not progress.console.is_terminal:
+                    avg_txt = (
+                        f"{sum(s.weighted_score for s in doc_scores) / len(doc_scores):.3f}"
+                        if doc_scores
+                        else "N/A"
+                    )
+                    print(
+                        f"[{idx:02d}/{len(docs):02d}] {mode}:{chosen_provider} | {gt.doc_id} | "
+                        f"ok={len(doc_scores)} err={len(errors)} avg_score={avg_txt}",
+                        flush=True,
+                    )
 
-    run_name = f"{split}_{mode}_{chosen_provider}_{model_name or 'default'}_hitl-{hitl_mode}"
     if mlflow_mod is not None:
         with mlflow_mod.start_run(run_name=run_name):
             mlflow_mod.log_params(

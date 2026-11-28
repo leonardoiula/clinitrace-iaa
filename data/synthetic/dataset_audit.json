@@ -6,24 +6,25 @@
   },
   "categories": {
     "turno_o_administrativo": 9,
-    "laboratorio": 32,
     "imagen_o_estudio": 12,
-    "ruido_o_irrelevante": 7,
-    "consulta_medica": 10
+    "laboratorio": 32,
+    "consulta_medica": 10,
+    "ruido_o_irrelevante": 7
   },
   "templates": {
     "turno_email": 9,
-    "hospital_mail": 10,
-    "norte_compacto": 8,
-    "austral_pipes": 8,
-    "imagenes_narrativo": 9,
-    "biosur_tabular": 9,
+    "imagenes_narrativo": 7,
+    "hospital_mail": 8,
+    "austral_pipes": 9,
+    "consultorio_nota": 10,
+    "comparativo_historico": 7,
     "ruido_email": 7,
-    "consultorio_nota": 10
+    "norte_compacto": 4,
+    "biosur_tabular": 9
   },
-  "total_lab_analytes": 120,
-  "abnormal_lab_analytes": 39,
-  "abnormal_rate": 0.325,
+  "total_lab_analytes": 162,
+  "abnormal_lab_analytes": 60,
+  "abnormal_rate": 0.3704,
   "ocr_noise_docs": 16,
   "missing_metadata_docs": 23,
   "dev_test_exact_overlap": 0,

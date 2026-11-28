@@ -14,7 +14,7 @@ Clasificá el documento en exactamente una de estas categorías:
 - imagen_o_estudio: informes de ecografía, resonancia magnética, tomografía, radiografía, ecocardiograma, endoscopía.
 - consulta_medica: evolución médica, resumen de consulta, epicrisis ambulatoria, indicaciones médicas.
 - turno_o_administrativo: confirmación de turno médico con fecha/hora y especialista.
-- ruido_o_irrelevante: promociones comerciales, facturas/copagos sin datos clínicos, encuestas de satisfacción o spam.
+- ruido_o_irrelevante: promociones comerciales, facturas/copagos/presupuestos (AUNQUE mencionen nombres de estudios como 'Hemograma' o 'TSH' sin resultados reales), encuestas de satisfacción o recordatorios genéricos sin datos clínicos del paciente.
 
 Respondé con el esquema estructurado indicado."""
 
@@ -23,14 +23,15 @@ _COMMON_RULES = """Reglas obligatorias:
 2. GROUNDING ESTRICTO: Copiá los números exactamente como aparecen (convirtiendo coma decimal argentina a punto en `value`, ej. '4,85' -> 4.85, pero preservando '4,85' en `value_text`).
 3. CITA TEXTUAL: Cada resultado de laboratorio debe incluir `source_quote` copiado literalmente de la línea correspondiente del documento.
 4. METADATA FALTANTE: Si `study_date`, `specialty` o `ordering_physician` NO aparecen explícitamente en el texto, dejá el campo en `null` y agregá el nombre del campo en `missing_metadata`. NUNCA adivines médicos ni especialidades.
-5. FECHAS: Convertí cualquier fecha argentina (DD/MM/YYYY, DD-MM-YYYY o '15 de marzo de 2026') a formato ISO YYYY-MM-DD."""
+5. FECHAS: Convertí cualquier fecha argentina (DD/MM/YYYY, DD-MM-YYYY o '15 de marzo de 2026') a formato ISO YYYY-MM-DD. Usá la fecha del estudio/consulta/turno ACTUAL (nunca la fecha de un control anterior o fecha de impresión)."""
 
 CATEGORY_EXTRACTION_PROMPTS: dict[DocumentCategory, str] = {
     DocumentCategory.LABORATORIO: f"""Sos un extractor clínico especializado en informes de LABORATORIO argentinos.
 {_COMMON_RULES}
-6. LABORATORIO: Extraé TODOS los analitos presentes sin omitir ninguno.
+6. LABORATORIO: Extraé TODOS los analitos del estudio ACTUAL sin omitir ninguno (incluyendo resultados cualitativos como 'Negativo' con `value=null` y `value_text='Negativo'`).
+   - COLUMNAS HISTÓRICAS: Si el informe muestra una columna 'Anterior' o 'Previo (fecha)', IGNORÁ el valor anterior y extraé ÚNICAMENTE el resultado ACTUAL.
    - `analyte_raw`: nombre literal en el informe.
-   - `analyte_canonical`: nombre estándar en español (ej. TSH, T4 Libre, Anti-TPO, Hemoglobina, Hematocrito, Leucocitos, Ferritina, Vitamina D, Vitamina B12, Glucemia, HbA1c, Insulina Basal, Colesterol Total, Colesterol LDL, Creatinina, Prolactina, Cortisol Matutino, pH Urinario).
+   - `analyte_canonical`: nombre estándar en español (ej. TSH, T4 Libre, Anti-TPO, Hemoglobina, Hematocrito, Leucocitos, Ferritina, Vitamina D, Vitamina B12, Glucemia, HbA1c, Insulina Basal, Colesterol Total, Colesterol LDL, Creatinina, Prolactina, Cortisol Matutino, pH Urinario, Proteínas en Orina).
    - `ref_min` y `ref_max`: extraé límites numéricos (si dice 'Hasta 200', ref_min=0.0 y ref_max=200.0).
    - `flag`: 'alto' si value > ref_max, 'bajo' si value < ref_min, 'normal' si está dentro del rango.""",
     DocumentCategory.IMAGEN_O_ESTUDIO: f"""Sos un extractor clínico especializado en informes de IMÁGENES Y ESTUDIOS COMPLEMENTARIOS.
@@ -41,7 +42,10 @@ CATEGORY_EXTRACTION_PROMPTS: dict[DocumentCategory, str] = {
 6. CONSULTA: Extraé los puntos de evolución/examen físico en `key_findings` y los estudios o controles solicitados en `recommended_followups`. Dejá `lab_results` vacío.""",
     DocumentCategory.TURNO_O_ADMINISTRATIVO: f"""Sos un extractor de TURNOS MÉDICOS.
 {_COMMON_RULES}
-6. TURNO: Extraé `appointment_datetime` en formato ISO 'YYYY-MM-DDTHH:MM:00', `study_date` como 'YYYY-MM-DD', `specialty`, `ordering_physician` (profesional del turno) y `provider_name` (institución).""",
+6. TURNO: Extraé SIEMPRE ambos campos de fecha del turno agendado:
+   - `appointment_datetime`: fecha y hora exacta del turno en formato ISO 'YYYY-MM-DDTHH:MM:00'.
+   - `study_date`: exactamente la fecha del turno en formato ISO 'YYYY-MM-DD' (coincidente con `appointment_datetime[:10]`).
+   - Además extraé `specialty`, `ordering_physician` (profesional del turno) y `provider_name` (institución).""",
     DocumentCategory.RUIDO_O_IRRELEVANTE: """Este documento fue clasificado como ruido administrativo o promocional.
 Devolvé `category='ruido_o_irrelevante'`, `is_relevant_clinical=false`, `lab_results=[]`, `key_findings=[]` y un `summary` breve indicando que no contiene datos clínicos.""",
 }

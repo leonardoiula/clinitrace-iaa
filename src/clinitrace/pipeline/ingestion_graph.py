@@ -89,7 +89,13 @@ def _extract_iso_date_regex(text: str) -> str | None:
 
 def _mock_route(raw_text: str) -> DocumentCategory:
     low = raw_text.lower()
-    if "publicitario" in low or "comprobante fiscal" in low or "encuesta de satisfacción" in low:
+    if (
+        "publicitario" in low
+        or "comprobante fiscal" in low
+        or "encuesta de satisfacción" in low
+        or "no incluye resultados bioquímicos" in low
+        or "no contiene resultados médicos" in low
+    ):
         return DocumentCategory.RUIDO_O_IRRELEVANTE
     if "confirmación de turno" in low:
         return DocumentCategory.TURNO_O_ADMINISTRATIVO
@@ -205,7 +211,14 @@ def _mock_extract_by_category(raw_doc: RawDocument, category: DocumentCategory) 
         raw_name = val_txt = unit = ref_text = ""
         ref_min = ref_max = None
 
-        if ln.startswith("|"):
+        if "| Actual:" in ln:
+            m = re.match(
+                r"^(.+?)\s*\|\s*Actual:\s*([\d.,]+)(?:\s*\(\*\))?\s+(\S+)\s*\|\s*Anterior.*?\|\s*VR:\s*(.+)$",
+                ln,
+            )
+            if m:
+                raw_name, val_txt, unit, ref_text = m.groups()
+        elif ln.startswith("|"):
             parts = [p.strip() for p in ln.strip("|").split("|")]
             if len(parts) >= 4:
                 raw_name, val_txt, unit, ref_text = parts[:4]
@@ -316,7 +329,7 @@ def build_ingestion_graph(
             }
 
         cache_payload = {
-            "node": "route_v1",
+            "node": "route_v2",
             "provider": chosen_provider,
             "model": resolved_model,
             "doc_hash": doc_hash,
@@ -378,7 +391,7 @@ def build_ingestion_graph(
             user_content += "\n\n" + RETRY_CORRECTION_TEMPLATE.format(issues_bullet_list=bullets)
 
         cache_payload = {
-            "node": "extract_v1",
+            "node": "extract_v2",
             "provider": chosen_provider,
             "model": resolved_model,
             "doc_hash": state["document_hash"],
