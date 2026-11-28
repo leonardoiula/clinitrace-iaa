@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any
 
+from langchain_core.messages import BaseMessage, SystemMessage
+from pydantic import BaseModel
 from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
 
 from clinitrace.config import Settings
@@ -39,6 +42,62 @@ def _is_transient_llm_error(exc: BaseException) -> bool:
 def invoke_with_retry(runnable: Any, payload: Any) -> Any:
     """Invoca un runnable LangChain absorbiendo errores transitorios 503/504/429."""
     return runnable.invoke(payload)
+
+
+def _strip_json_fences(raw_text: str) -> str:
+    text = raw_text.strip()
+    m = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, re.DOTALL)
+    if m:
+        return m.group(1).strip()
+    start = text.find("{")
+    end = text.rfind("}")
+    if start != -1 and end != -1 and end > start:
+        return text[start : end + 1]
+    return text
+
+
+def invoke_structured[TModel: BaseModel](
+    llm: Any,
+    schema_cls: type[TModel],
+    messages: list[BaseMessage],
+    provider: str,
+) -> tuple[TModel, int, int]:
+    """Invoca extracción estructurada adaptada al proveedor (Gemini vs Ollama JSON mode).
+
+    En modelos abiertos locales vía Ollama, OpenAI function_calling sobre esquemas
+    anidados puede generar loops de tokens; usar response_format=json_object +
+    validación Pydantic resulta más rápido y determinista.
+    """
+    if provider == "ollama":
+        schema_json = json.dumps(schema_cls.model_json_schema(), ensure_ascii=False)
+        json_instruction = (
+            "\n\nFORMATO DE SALIDA OBLIGATORIO:\n"
+            "Respondé ÚNICAMENTE con un objeto JSON válido que cumpla estrictamente este JSON Schema "
+            "(sin texto extra, sin bloques markdown, sin comentarios):\n"
+            f"{schema_json}"
+        )
+        patched_messages: list[BaseMessage] = []
+        if messages and isinstance(messages[0], SystemMessage):
+            patched_messages.append(SystemMessage(content=str(messages[0].content) + json_instruction))
+            patched_messages.extend(messages[1:])
+        else:
+            patched_messages.append(SystemMessage(content=json_instruction))
+            patched_messages.extend(messages)
+
+        json_llm = llm.bind(response_format={"type": "json_object"})
+        raw_msg = invoke_with_retry(json_llm, patched_messages)
+        in_tok, out_tok = extract_token_usage(raw_msg)
+        cleaned = _strip_json_fences(str(raw_msg.content))
+        parsed = schema_cls.model_validate_json(cleaned)
+        return parsed, in_tok, out_tok
+
+    structured_llm = llm.with_structured_output(schema_cls, include_raw=True)
+    resp = invoke_with_retry(structured_llm, messages)
+    parsed = resp.get("parsed")
+    if parsed is None:
+        raise RuntimeError(f"Salida estructurada inválida ({schema_cls.__name__}): {resp.get('parsing_error')}")
+    in_tok, out_tok = extract_token_usage(resp.get("raw"))
+    return parsed, in_tok, out_tok
 
 # Tarifas de referencia comercial (USD por millón de tokens) para análisis económico del TP.
 # Nota: Gemini AI Studio ofrece Free Tier (USD 0), y Ollama local tiene costo marginal USD 0.
@@ -159,7 +218,9 @@ def build_chat_model(
             base_url=settings.ollama_base_url,
             api_key="ollama",
             temperature=temperature,
-            timeout=120,
+            max_tokens=1500,
+            timeout=90,
+            max_retries=1,
         )
         return llm, resolved
 

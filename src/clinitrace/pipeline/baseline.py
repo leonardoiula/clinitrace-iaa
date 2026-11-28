@@ -13,8 +13,7 @@ from clinitrace.llm import (
     DiskResponseCache,
     build_chat_model,
     estimate_cost_usd,
-    extract_token_usage,
-    invoke_with_retry,
+    invoke_structured,
 )
 from clinitrace.prompts import BASELINE_ZEROSHOT_SYSTEM_PROMPT
 from clinitrace.schemas import (
@@ -146,20 +145,15 @@ def run_baseline_extraction(
         in_tok = int(cached["input_tokens"])
         out_tok = int(cached["output_tokens"])
     else:
-        structured_llm = llm.with_structured_output(ClinicalDocumentRecord, include_raw=True)
-        response = invoke_with_retry(
-            structured_llm,
+        record, in_tok, out_tok = invoke_structured(
+            llm,
+            ClinicalDocumentRecord,
             [
                 SystemMessage(content=BASELINE_ZEROSHOT_SYSTEM_PROMPT),
                 HumanMessage(content=f"DOCUMENTO:\n\n{raw_doc.raw_text}"),
             ],
+            provider=chosen_provider,
         )
-        parsed = response.get("parsed")
-        raw_msg = response.get("raw")
-        if parsed is None:
-            raise RuntimeError(f"Baseline no devolvió JSON válido: {response.get('parsing_error')}")
-        record = parsed
-        in_tok, out_tok = extract_token_usage(raw_msg)
         cache.set(
             "baseline",
             cache_payload,

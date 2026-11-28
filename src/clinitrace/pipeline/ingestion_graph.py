@@ -18,8 +18,7 @@ from clinitrace.llm import (
     DiskResponseCache,
     build_chat_model,
     estimate_cost_usd,
-    extract_token_usage,
-    invoke_with_retry,
+    invoke_structured,
 )
 from clinitrace.normalization import canonicalize_analyte, canonicalize_unit, compute_lab_flag
 from clinitrace.prompts import (
@@ -340,17 +339,16 @@ def build_ingestion_graph(
             cat = DocumentCategory(cached["category"])
             in_tok, out_tok = int(cached["input_tokens"]), int(cached["output_tokens"])
         else:
-            router_llm = llm.with_structured_output(RouteDecision, include_raw=True)
-            resp = invoke_with_retry(
-                router_llm,
+            parsed, in_tok, out_tok = invoke_structured(
+                llm,
+                RouteDecision,
                 [
                     SystemMessage(content=ROUTER_SYSTEM_PROMPT),
                     HumanMessage(content=raw_doc.raw_text[:3000]),
                 ],
+                provider=chosen_provider,
             )
-            parsed: RouteDecision = resp["parsed"]
             cat = parsed.category
-            in_tok, out_tok = extract_token_usage(resp.get("raw"))
             cache.set(
                 "route",
                 cache_payload,
@@ -406,19 +404,15 @@ def build_ingestion_graph(
             rec = ClinicalDocumentRecord.model_validate(cached["record"])
             in_tok, out_tok = int(cached["input_tokens"]), int(cached["output_tokens"])
         else:
-            extractor_llm = llm.with_structured_output(ClinicalDocumentRecord, include_raw=True)
-            resp = invoke_with_retry(
-                extractor_llm,
+            rec, in_tok, out_tok = invoke_structured(
+                llm,
+                ClinicalDocumentRecord,
                 [
                     SystemMessage(content=sys_prompt),
                     HumanMessage(content=user_content),
                 ],
+                provider=chosen_provider,
             )
-            parsed = resp.get("parsed")
-            if parsed is None:
-                raise RuntimeError(f"Extractor falló al parsear JSON: {resp.get('parsing_error')}")
-            rec = parsed
-            in_tok, out_tok = extract_token_usage(resp.get("raw"))
             cache.set(
                 "extract",
                 cache_payload,
@@ -498,9 +492,9 @@ def build_ingestion_graph(
                 "trace_events": ["hitl:enriched_mock"],
             }
 
-        enricher_llm = llm.with_structured_output(ClinicalDocumentRecord, include_raw=True)
-        resp = invoke_with_retry(
-            enricher_llm,
+        parsed_enriched, in_tok, out_tok = invoke_structured(
+            llm,
+            ClinicalDocumentRecord,
             [
                 SystemMessage(content=HITL_ENRICHMENT_SYSTEM_PROMPT),
                 HumanMessage(
@@ -510,9 +504,9 @@ def build_ingestion_graph(
                     )
                 ),
             ],
+            provider=chosen_provider,
         )
-        enriched = normalize_record_in_place(resp["parsed"])
-        in_tok, out_tok = extract_token_usage(resp.get("raw"))
+        enriched = normalize_record_in_place(parsed_enriched)
         new_ver = verify_clinical_record(enriched, state["raw_doc"].raw_text)
         return {
             "record": enriched,

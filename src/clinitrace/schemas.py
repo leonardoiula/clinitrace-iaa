@@ -118,9 +118,27 @@ class ClinicalDocumentRecord(BaseModel):
         default=True, description="False si el documento es ruido/promoción/factura sin datos clínicos."
     )
 
+    @field_validator("summary", mode="before")
+    @classmethod
+    def coerce_null_summary(cls, v: object) -> object:
+        return "" if v is None else v
+
+    @field_validator(
+        "lab_results",
+        "key_findings",
+        "recommended_followups",
+        "missing_metadata",
+        mode="before",
+    )
+    @classmethod
+    def coerce_null_lists(cls, v: object) -> object:
+        return [] if v is None else v
+
     @field_validator("overall_confidence", mode="before")
     @classmethod
     def normalize_overall_confidence_scale(cls, v: object) -> object:
+        if v is None:
+            return 0.9
         if isinstance(v, (int, float)) and 1.0 < float(v) <= 100.0:
             return round(float(v) / 100.0, 4)
         return v

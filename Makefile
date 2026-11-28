@@ -1,8 +1,9 @@
-.PHONY: install generate audit test lint eval-dev eval-test ui clean
+.PHONY: install generate audit test lint eval-dev eval-test ui mlflow clean
 
 PYTHON ?= .venv/Scripts/python.exe
 PYTEST ?= .venv/Scripts/pytest.exe
 RUFF ?= .venv/Scripts/ruff.exe
+MLFLOW ?= .venv/Scripts/mlflow.exe
 
 install:
 	python -m venv .venv
@@ -28,6 +29,9 @@ eval-test:
 
 ui:
 	$(PYTHON) -m streamlit run src/clinitrace/ui/app.py
+
+mlflow:
+	$(MLFLOW) ui --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000
 
 clean:
 	rm -rf .pytest_cache .ruff_cache build dist

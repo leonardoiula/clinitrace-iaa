@@ -33,8 +33,9 @@ python -m clinitrace eval --split dev --mode agent --provider ollama
 python -m clinitrace ingest ruta/al/estudio.pdf --provider ollama
 python -m clinitrace ask "Preparame una ficha pre-consulta para Endocrinología"
 
-# 7. Levantar la interfaz liviana Streamlit
+# 7. Levantar la interfaz liviana Streamlit y/o MLflow UI
 streamlit run src/clinitrace/ui/app.py
+mlflow ui --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000
 ```
 
 ## Artefactos de Ingeniería Agéntica
