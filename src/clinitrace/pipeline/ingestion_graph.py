@@ -19,6 +19,7 @@ from clinitrace.llm import (
     build_chat_model,
     estimate_cost_usd,
     extract_token_usage,
+    invoke_with_retry,
 )
 from clinitrace.normalization import canonicalize_analyte, canonicalize_unit, compute_lab_flag
 from clinitrace.prompts import (
@@ -340,11 +341,12 @@ def build_ingestion_graph(
             in_tok, out_tok = int(cached["input_tokens"]), int(cached["output_tokens"])
         else:
             router_llm = llm.with_structured_output(RouteDecision, include_raw=True)
-            resp = router_llm.invoke(
+            resp = invoke_with_retry(
+                router_llm,
                 [
                     SystemMessage(content=ROUTER_SYSTEM_PROMPT),
                     HumanMessage(content=raw_doc.raw_text[:3000]),
-                ]
+                ],
             )
             parsed: RouteDecision = resp["parsed"]
             cat = parsed.category
@@ -405,11 +407,12 @@ def build_ingestion_graph(
             in_tok, out_tok = int(cached["input_tokens"]), int(cached["output_tokens"])
         else:
             extractor_llm = llm.with_structured_output(ClinicalDocumentRecord, include_raw=True)
-            resp = extractor_llm.invoke(
+            resp = invoke_with_retry(
+                extractor_llm,
                 [
                     SystemMessage(content=sys_prompt),
                     HumanMessage(content=user_content),
-                ]
+                ],
             )
             parsed = resp.get("parsed")
             if parsed is None:
@@ -496,7 +499,8 @@ def build_ingestion_graph(
             }
 
         enricher_llm = llm.with_structured_output(ClinicalDocumentRecord, include_raw=True)
-        resp = enricher_llm.invoke(
+        resp = invoke_with_retry(
+            enricher_llm,
             [
                 SystemMessage(content=HITL_ENRICHMENT_SYSTEM_PROMPT),
                 HumanMessage(
@@ -505,7 +509,7 @@ def build_ingestion_graph(
                         f"ACLARACIÓN DEL PACIENTE:\n{user_text}"
                     )
                 ),
-            ]
+            ],
         )
         enriched = normalize_record_in_place(resp["parsed"])
         in_tok, out_tok = extract_token_usage(resp.get("raw"))

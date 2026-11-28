@@ -7,7 +7,38 @@ import json
 from pathlib import Path
 from typing import Any
 
+from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
+
 from clinitrace.config import Settings
+
+
+def _is_transient_llm_error(exc: BaseException) -> bool:
+    msg = str(exc).upper()
+    return any(
+        token in msg
+        for token in (
+            "503",
+            "504",
+            "429",
+            "UNAVAILABLE",
+            "DEADLINE_EXCEEDED",
+            "RESOURCE_EXHAUSTED",
+            "RATE_LIMIT",
+            "TIMED OUT",
+            "TIMEOUT",
+        )
+    )
+
+
+@retry(
+    retry=retry_if_exception(_is_transient_llm_error),
+    stop=stop_after_attempt(4),
+    wait=wait_exponential(multiplier=2, min=3, max=20),
+    reraise=True,
+)
+def invoke_with_retry(runnable: Any, payload: Any) -> Any:
+    """Invoca un runnable LangChain absorbiendo errores transitorios 503/504/429."""
+    return runnable.invoke(payload)
 
 # Tarifas de referencia comercial (USD por millón de tokens) para análisis económico del TP.
 # Nota: Gemini AI Studio ofrece Free Tier (USD 0), y Ollama local tiene costo marginal USD 0.

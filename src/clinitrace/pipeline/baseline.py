@@ -14,6 +14,7 @@ from clinitrace.llm import (
     build_chat_model,
     estimate_cost_usd,
     extract_token_usage,
+    invoke_with_retry,
 )
 from clinitrace.prompts import BASELINE_ZEROSHOT_SYSTEM_PROMPT
 from clinitrace.schemas import (
@@ -146,11 +147,12 @@ def run_baseline_extraction(
         out_tok = int(cached["output_tokens"])
     else:
         structured_llm = llm.with_structured_output(ClinicalDocumentRecord, include_raw=True)
-        response = structured_llm.invoke(
+        response = invoke_with_retry(
+            structured_llm,
             [
                 SystemMessage(content=BASELINE_ZEROSHOT_SYSTEM_PROMPT),
                 HumanMessage(content=f"DOCUMENTO:\n\n{raw_doc.raw_text}"),
-            ]
+            ],
         )
         parsed = response.get("parsed")
         raw_msg = response.get("raw")
