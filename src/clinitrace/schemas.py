@@ -60,7 +60,16 @@ class LabResultItem(BaseModel):
     source_quote: str = Field(
         ..., description="Fragmento literal copiado del documento que respalda este resultado."
     )
-    confidence: float = Field(default=0.9, ge=0.0, le=1.0)
+    confidence: float = Field(
+        default=0.9, ge=0.0, le=1.0, description="Confianza decimal entre 0.0 y 1.0 (ej. 0.95)."
+    )
+
+    @field_validator("confidence", mode="before")
+    @classmethod
+    def normalize_confidence_scale(cls, v: object) -> object:
+        if isinstance(v, (int, float)) and 1.0 < float(v) <= 100.0:
+            return round(float(v) / 100.0, 4)
+        return v
 
 
 class ClinicalDocumentRecord(BaseModel):
@@ -102,10 +111,19 @@ class ClinicalDocumentRecord(BaseModel):
         default_factory=list,
         description="Lista de campos útiles ausentes en el documento (ej. specialty, ordering_physician).",
     )
-    overall_confidence: float = Field(default=0.9, ge=0.0, le=1.0)
+    overall_confidence: float = Field(
+        default=0.9, ge=0.0, le=1.0, description="Confianza global decimal entre 0.0 y 1.0 (ej. 0.95)."
+    )
     is_relevant_clinical: bool = Field(
         default=True, description="False si el documento es ruido/promoción/factura sin datos clínicos."
     )
+
+    @field_validator("overall_confidence", mode="before")
+    @classmethod
+    def normalize_overall_confidence_scale(cls, v: object) -> object:
+        if isinstance(v, (int, float)) and 1.0 < float(v) <= 100.0:
+            return round(float(v) / 100.0, 4)
+        return v
 
     @field_validator("study_date")
     @classmethod

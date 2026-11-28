@@ -73,3 +73,23 @@ def test_clinical_safety_guardrail() -> None:
         raw_text="TSH: 6,80 uUI/mL",
     )
     assert safe == []
+
+
+def test_confidence_percentage_scale_normalization() -> None:
+    from clinitrace.schemas import ClinicalDocumentRecord, LabResultItem
+
+    item = LabResultItem(
+        analyte_raw="TSH",
+        analyte_canonical="TSH",
+        value=2.5,
+        value_text="2.5",
+        source_quote="TSH: 2.5",
+        confidence=95,
+    )
+    rec = ClinicalDocumentRecord(
+        category=DocumentCategory.LABORATORIO,
+        overall_confidence=100,
+        lab_results=[item],
+    )
+    assert item.confidence == 0.95
+    assert rec.overall_confidence == 1.0
