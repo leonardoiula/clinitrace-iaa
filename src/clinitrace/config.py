@@ -8,10 +8,12 @@ from typing import Literal
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=(PROJECT_ROOT / ".env", ".env"),
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -20,7 +22,7 @@ class Settings(BaseSettings):
         default="google_genai", alias="CLINITRACE_LLM_PROVIDER"
     )
     google_api_key: str | None = Field(default=None, alias="GOOGLE_API_KEY")
-    gemini_model: str = Field(default="gemini-2.5-flash", alias="CLINITRACE_GEMINI_MODEL")
+    gemini_model: str = Field(default="gemini-3.8-flash", alias="CLINITRACE_GEMINI_MODEL")
 
     ollama_base_url: str = Field(
         default="http://localhost:11434/v1", alias="OLLAMA_BASE_URL"
