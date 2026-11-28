@@ -23,11 +23,24 @@ python -m clinitrace generate-dataset --seed 42
 # 4. Correr tests y linter
 pytest -q
 ruff check src tests
+
+# 5. Evaluar Baseline vs Agente (con MLflow Tracing)
+python -m clinitrace eval --split dev --mode baseline --provider google_genai
+python -m clinitrace eval --split dev --mode agent --provider google_genai
+python -m clinitrace eval --split dev --mode agent --provider ollama
+
+# 6. Ingestar un estudio o consultar el Agente Longitudinal por CLI
+python -m clinitrace ingest ruta/al/estudio.pdf --provider ollama
+python -m clinitrace ask "Preparame una ficha pre-consulta para Endocrinología"
+
+# 7. Levantar la interfaz liviana Streamlit
+streamlit run src/clinitrace/ui/app.py
 ```
 
 ## Artefactos de Ingeniería Agéntica
 
 - Especificación del sistema e hipótesis: [SPEC.md](SPEC.md)
+- Revisión de mercado y literatura científica: [docs/antecedentes.md](docs/antecedentes.md)
 - Reglas para agentes de código: [AGENTS.md](AGENTS.md)
 - Decisiones de arquitectura (ADRs): [docs/adr/](docs/adr/)
 - Skill curada de ficha pre-consulta: [.agents/skills/ficha-preconsulta/SKILL.md](.agents/skills/ficha-preconsulta/SKILL.md)

@@ -10,9 +10,13 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from clinitrace.config import get_settings
+from clinitrace.agent.clinical_agent import ask_clinical_agent
+from clinitrace.config import PROJECT_ROOT, get_settings
+from clinitrace.data.pdf_loader import load_raw_document
 from clinitrace.data.synthetic import audit_dataset, generate_and_save_dataset, load_split
 from clinitrace.evaluation.runner import run_benchmark
+from clinitrace.pipeline.ingestion_graph import run_agent_ingestion
+from clinitrace.storage import ClinicalStore
 
 app = typer.Typer(help="CliniTrace: sistema agéntico Software 3.0 de historia clínica longitudinal.")
 console = Console()
@@ -88,6 +92,53 @@ def cmd_eval(
     console.print(table)
     if result["errors"]:
         console.print(f"[red]Errores ({len(result['errors'])}):[/red]", result["errors"][:3])
+
+
+@app.command("ingest")
+def cmd_ingest(
+    file_path: Path = typer.Argument(..., help="Archivo .pdf o .txt a ingestar en SQLite."),
+    provider: str | None = typer.Option(None, help="google_genai | ollama | mock"),
+    model: str | None = typer.Option(None, help="Modelo a usar."),
+) -> None:
+    """Ingesta un documento clínico local en la Historia Clínica SQLite."""
+    settings = get_settings()
+    db_path = settings.db_path if settings.db_path.is_absolute() else (PROJECT_ROOT / settings.db_path)
+    store = ClinicalStore(db_path)
+    raw_doc = load_raw_document(file_path)
+    out = run_agent_ingestion(
+        raw_doc=raw_doc,
+        settings=settings,
+        provider=provider,
+        model_name=model,
+        store=store,
+        hitl_mode="off",
+    )
+    console.print(f"[green]Ingestado:[/green] {out.doc_id} ({out.record.category.value})")
+    console.print(
+        f"Grounding: {out.verification.grounding_rate:.0%} | Reintentos: {out.retries_used} | "
+        f"HITL sugerido: {out.verification.needs_hitl}"
+    )
+    console.print_json(out.record.model_dump_json())
+
+
+@app.command("ask")
+def cmd_ask(
+    query: str = typer.Argument(..., help="Pregunta longitudinal o pedido de ficha pre-consulta."),
+    provider: str | None = typer.Option(None, help="google_genai | ollama | mock"),
+    model: str | None = typer.Option(None, help="Modelo a usar."),
+) -> None:
+    """Consulta el Agente Longitudinal sobre la Historia Clínica SQLite."""
+    settings = get_settings()
+    db_path = settings.db_path if settings.db_path.is_absolute() else (PROJECT_ROOT / settings.db_path)
+    store = ClinicalStore(db_path)
+    res = ask_clinical_agent(
+        query=query,
+        settings=settings,
+        store=store,
+        provider=provider,
+        model_name=model,
+    )
+    console.print(res["answer"])
 
 
 if __name__ == "__main__":

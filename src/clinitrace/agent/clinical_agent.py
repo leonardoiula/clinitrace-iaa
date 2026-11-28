@@ -43,6 +43,21 @@ class ClinicalAgentState(TypedDict, total=False):
     output_tokens: Annotated[int, operator.add]
 
 
+def _extract_text_content(content: Any) -> str:
+    """Normaliza content de LangChain (str o lista de bloques multimodales) a texto plano."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for item in content:
+            if isinstance(item, str):
+                parts.append(item)
+            elif isinstance(item, dict) and item.get("type") == "text":
+                parts.append(str(item.get("text", "")))
+        return "\n".join(parts)
+    return str(content)
+
+
 def _mock_longitudinal_answer(query: str, store: ClinicalStore) -> tuple[str, bool]:
     low = query.lower()
     if any(w in low for w in ("qué tengo", "que tengo", "qué dosis", "que dosis", "diagnosticame")):
@@ -132,7 +147,7 @@ def build_clinical_agent_graph(
 
     def node_guardrail(state: ClinicalAgentState) -> dict[str, Any]:
         last_msg = state["messages"][-1]
-        text = str(last_msg.content) if isinstance(last_msg, AIMessage) else ""
+        text = _extract_text_content(last_msg.content) if isinstance(last_msg, AIMessage) else ""
         violations = check_clinical_safety_guardrail(text)
         if violations:
             safe_text = (
@@ -191,7 +206,7 @@ def ask_clinical_agent(
             "output_tokens": 0,
         }
     )
-    answer = str(final_state["messages"][-1].content)
+    answer = _extract_text_content(final_state["messages"][-1].content)
     return {
         "answer": answer,
         "guardrail_triggered": bool(final_state.get("guardrail_triggered", False)),

@@ -2,6 +2,16 @@
 
 Todos los cambios relevantes del proyecto se registran aquí.
 
+## [0.2.0-alpha] - 2026-11-28
+### Added
+- Generador sintético de documentos clínicos argentinos (`dev=30`, `test=40`, auditoría de balance y cero solapamiento).
+- Normalizador canónico de analitos/unidades y sensor determinista de grounding + guardrail de seguridad clínica.
+- Baseline zero-shot y Grafo Agéntico en LangGraph (`route -> extract -> verify loop -> HITL interrupt -> SQLite idempotente`).
+- Scoring function field-wise ponderada y runner de benchmark con MLflow Tracing (`tokens_per_resolved_doc` y `cost_per_resolved_doc_usd`).
+- Agente Longitudinal ReAct con 5 tools (incluyendo exportación `.ics` y activación on-demand de la Skill `ficha-preconsulta`).
+- Interfaz liviana en Streamlit con 4 pestañas y revisión de antecedentes (`docs/antecedentes.md`).
+- Configuración dual verificada: Google Gemini API (`gemini-3.1-flash-lite`) + Ollama local (`qwen2.5:7b`).
+
 ## [0.1.0-alpha] - 2026-11-28
 ### Added
 - Especificación inicial del proyecto (`SPEC.md`), reglas de agentic coding (`AGENTS.md`) y arquitectura documentada en ADRs (`docs/adr/0001` a `0003`).

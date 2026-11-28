@@ -12,7 +12,8 @@ from clinitrace.config import Settings
 # Tarifas de referencia comercial (USD por millón de tokens) para análisis económico del TP.
 # Nota: Gemini AI Studio ofrece Free Tier (USD 0), y Ollama local tiene costo marginal USD 0.
 MODEL_PRICING_USD_PER_1M: dict[str, tuple[float, float]] = {
-    "gemini-3.8-flash": (0.15, 0.60),
+    "gemini-3.1-flash-lite": (0.075, 0.30),
+    "gemini-3-flash-preview": (0.15, 0.60),
     "gemini-2.5-flash": (0.15, 0.60),
     "gemini-2.0-flash": (0.10, 0.40),
     "gemini-2.5-pro": (1.25, 10.00),
@@ -113,6 +114,8 @@ def build_chat_model(
             model=resolved,
             google_api_key=settings.google_api_key,
             temperature=temperature,
+            timeout=45,
+            max_retries=2,
         )
         return llm, resolved
 
