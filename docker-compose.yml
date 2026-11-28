@@ -1,0 +1,11 @@
+services:
+  clinitrace:
+    build: .
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./mlruns:/app/mlruns
+    ports:
+      - "8501:8501"
+    command: ["python", "-m", "streamlit", "run", "src/clinitrace/ui/app.py", "--server.address=0.0.0.0"]

@@ -1,0 +1,34 @@
+# CliniTrace — Sistema Agéntico de Historia Clínica Longitudinal
+
+Trabajo Práctico Integrador — **Inteligencia Artificial Agéntica (UBA, 2026)**.
+
+Sistema Software 3.0 basado en **LangGraph**, **verificación determinista de grounding**, **Human-in-the-Loop (`interrupt`)**, **MLflow Tracing** e **inferencia dual (Gemini API + Ollama local)** para transformar estudios médicos heterogéneos (PDFs, informes narrativos, turnos y correos) en una historia clínica estructurada, trazable y consultable.
+
+> **Aviso de seguridad clínica:** CliniTrace es una herramienta de organización, extracción trazable y preparación de consultas. **No realiza diagnósticos médicos ni prescribe tratamientos.**
+
+## Inicio Rápido
+
+```bash
+# 1. Crear entorno virtual e instalar dependencias
+python -m venv .venv
+.venv\Scripts\activate   # En Linux/macOS: source .venv/bin/activate
+pip install -e ".[dev]"
+
+# 2. Configurar variables de entorno
+copy .env.example .env   # Agregar GOOGLE_API_KEY o configurar Ollama local
+
+# 3. Generar dataset sintético reproducible (dev / test)
+python -m clinitrace generate-dataset --seed 42
+
+# 4. Correr tests y linter
+pytest -q
+ruff check src tests
+```
+
+## Artefactos de Ingeniería Agéntica
+
+- Especificación del sistema e hipótesis: [SPEC.md](SPEC.md)
+- Reglas para agentes de código: [AGENTS.md](AGENTS.md)
+- Decisiones de arquitectura (ADRs): [docs/adr/](docs/adr/)
+- Skill curada de ficha pre-consulta: [.agents/skills/ficha-preconsulta/SKILL.md](.agents/skills/ficha-preconsulta/SKILL.md)
+- Historial de cambios: [CHANGELOG.md](CHANGELOG.md)

@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets & Credentials (NEVER commit)
+.env
+.env.local
+credentials.json
+token.json
+*.pem
+*.key
+
+# Private / Real Medical Data (PHI/PII - NEVER commit)
+data/private/
+data/inbox_real/
+*.local.db
+
+# Runtime DBs, Caches & MLflow artifacts
+data/runtime/
+data/synthetic/pdfs/
+*.sqlite
+*.sqlite3
+*.db
+.cache/
+mlruns/
+mlartifacts/
+runs/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
