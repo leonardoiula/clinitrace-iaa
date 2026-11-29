@@ -181,7 +181,7 @@ SECTIONS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
             (
                 "normalization.py",
                 "src/clinitrace/normalization.py",
-                "Normalizador canónico de sinónimos (TSH/Tirotrofina), unidades y cálculo de flags.",
+                "Normalizador canónico bilingüe AR + LOINC/UCUM (TSH, eGFR, Urea, 10*3/uL, µ->u) y flags.",
             ),
             (
                 "clinical_agent.py",
@@ -191,7 +191,7 @@ SECTIONS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
             (
                 "tools.py",
                 "src/clinitrace/agent/tools.py",
-                "5 Tools con contratos Pydantic (búsqueda, evolución, alertas, agenda .ics, carga de Skill).",
+                "6 Tools patient-scoped Pydantic (búsqueda, evolución, alertas, agenda .ics, doc original, Skill).",
             ),
             (
                 "synthetic.py",
@@ -199,9 +199,9 @@ SECTIONS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
                 "Generador sintético argentino v2 (70 docs, 9 plantillas, 162 analitos) + auditoría.",
             ),
             (
-                "pdf_loader.py",
-                "src/clinitrace/data/pdf_loader.py",
-                "Lectura de PDFs completos y extracción página por página (load_raw_document_pages).",
+                "pdf_loader.py & folder_scanner.py",
+                "src/clinitrace/data/folder_scanner.py",
+                "Lectura PDF página a página y escaneo por carpeta separando soportados vs .zip/.dcm/.jpg.",
             ),
             (
                 "metrics.py & runner.py",
@@ -216,17 +216,22 @@ SECTIONS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
             (
                 "storage.py",
                 "src/clinitrace/storage.py",
-                "Base clínica SQLite idempotente (sha256), series longitudinales y exportación .ics.",
+                "Base clínica SQLite multi-paciente idempotente (sha256), vault original y exportación .ics.",
             ),
             (
                 "ui/app.py & cli.py",
                 "src/clinitrace/ui/app.py",
-                "Interfaz Streamlit liviana (4 pestañas) y CLI Typer (generate, eval, ingest, ask).",
+                "UI Streamlit (4 tabs: ingesta/carpeta, tabla+visor, calendario mensual, chat) y CLI Typer.",
             ),
             (
                 "eval_meddocan_ood.py",
                 "scripts/eval_meddocan_ood.py",
-                "Benchmark externo OOD sobre 15 casos clínicos reales en español (bigbio/meddocan + MLflow).",
+                "Benchmark OOD sobre 15 casos clínicos reales en español (bigbio/meddocan, 0% alucinaciones).",
+            ),
+            (
+                "eval_synthea_longitudinal.py",
+                "scripts/eval_synthea_longitudinal.py",
+                "Benchmark OOD 10 años MITRE Synthea (18 docs, 144 labs LOINC, Lab F1 1.000, perfil en vivo).",
             ),
             (
                 "eval_longitudinal_agent.py",

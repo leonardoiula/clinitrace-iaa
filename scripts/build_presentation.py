@@ -588,14 +588,58 @@ def build_pptx(chart1: Path, chart2: Path) -> Path:
         font_size=11.5,
     )
 
-    # --- SLIDE 8: ANÁLISIS HONESTO DE FALLAS ---
+    # --- SLIDE 8: VALIDACIÓN EXTERNA OOD (MEDDOCAN + MITRE SYNTHEA) ---
+    s_ood = prs.slides.add_slide(blank)
+    _set_bg(s_ood, BG_LIGHT)
+    _add_header(
+        s_ood,
+        "7. Validación Externa OOD: MEDDOCAN (Español) + MITRE Synthea (10 años LOINC)",
+        "Dos corpus clínicos públicos independientes + iteraciones reales guiadas por Error Analysis en MLflow",
+        8,
+    )
+    _add_card(
+        s_ood,
+        0.6,
+        1.35,
+        5.9,
+        5.35,
+        "Corpus Real en Español — bigbio/meddocan (n=15)",
+        [
+            "Casos clínicos reales del Barcelona Supercomputing Center (SPACCC/SciELO) con anotaciones humanas de hospitales y médicos.",
+            "Iteración v2 -> v3: piloto inicial detectó que CONSULTA_MEDICA omitía laboratorios embebidos en prosa. Tras extract_v3:",
+            "• Analitos reales extraídos: 68 (Baseline) -> 88 (Agente v3, +29.4%).",
+            "• Hospital / Médico exactos: 100% / 100% vs anotación humana.",
+            "• Alucinaciones numéricas: Baseline 5 (7.35%) -> Agente v3: 0 (0.0%), gracias a 2 reintentos automáticos del sensor determinista.",
+        ],
+        accent=TEAL,
+        font_size=11.8,
+    )
+    _add_card(
+        s_ood,
+        6.8,
+        1.35,
+        5.9,
+        5.35,
+        "EHR Longitudinal 10 Años — MITRE Synthea (n=18, 144 labs)",
+        [
+            "Paciente crónico real (José Luis Barreto, 2017–2026) con terminología LOINC/UCUM en inglés y Ground Truth exacto.",
+            "Error Analysis v0 -> v1: detectó brechas en normalización LOINC (eGFR, Urea nitrogen, Chloride), unidades UCUM (10*3/uL) y bug Unicode micro (µ -> μ).",
+            "• Lab F1: 0.677 / 0.823 -> 1.000 / 1.000 (144/144 analitos normalizados).",
+            "• UCUM Unit Match: 100.0% | Alucinaciones numéricas: 0.00%.",
+            "• Cargado como 2do perfil multi-paciente en vivo en Streamlit (18 estudios, 10 biomarcadores, 37 alertas, 2 turnos).",
+        ],
+        accent=BLUE,
+        font_size=11.8,
+    )
+
+    # --- SLIDE 9: ANÁLISIS HONESTO DE FALLAS ---
     s8 = prs.slides.add_slide(blank)
     _set_bg(s8, BG_LIGHT)
     _add_header(
         s8,
-        "7. Análisis Honesto de Fallas y Límites del Evaluador",
-        "Qué falló sobre test, por qué ocurrió y qué aprendimos de cada caso",
-        8,
+        "8. Análisis Honesto de Fallas y Límites del Evaluador",
+        "Qué falló sobre test y Synthea, por qué ocurrió y qué aprendimos de cada caso",
+        9,
     )
     _add_card(
         s8,
@@ -642,14 +686,14 @@ def build_pptx(chart1: Path, chart2: Path) -> Path:
         font_size=11.5,
     )
 
-    # --- SLIDE 9: RELATO DEL DESARROLLO CON AGENTES ---
+    # --- SLIDE 10: RELATO DEL DESARROLLO CON AGENTES ---
     s9 = prs.slides.add_slide(blank)
     _set_bg(s9, BG_LIGHT)
     _add_header(
         s9,
-        "8. Relato Real del Desarrollo con Agentes (Bloqueos y Pivotes)",
-        "Agentic Coding con SPEC.md, AGENTS.md, 3 ADRs, SKILL.md, pytest (14 tests) y ruff en cada commit",
-        9,
+        "9. Relato Real del Desarrollo con Agentes (Bloqueos y Pivotes)",
+        "Agentic Coding con SPEC.md, AGENTS.md, 3 ADRs, SKILL.md, pytest (38 tests) y ruff en cada commit",
+        10,
     )
     blocks = [
         (
@@ -677,14 +721,14 @@ def build_pptx(chart1: Path, chart2: Path) -> Path:
     for (bt, bd, col), (lx, ty) in zip(blocks, positions, strict=True):
         _add_card(s9, lx, ty, 5.9, 2.55, bt, [bd], accent=col, font_size=12.5)
 
-    # --- SLIDE 10: DEMO EN VIVO Y PRÓXIMOS PASOS ---
+    # --- SLIDE 11: DEMO EN VIVO Y PRÓXIMOS PASOS ---
     s10 = prs.slides.add_slide(blank)
     _set_bg(s10, BG_LIGHT)
     _add_header(
         s10,
-        "9. Demo Reproducible, Ingeniería y Próximos Pasos",
-        "Repositorio Dockerizado, CLI + Streamlit + MLflow UI listos para reproducir desde el README",
-        10,
+        "10. Demo Reproducible, Ingeniería y Próximos Pasos",
+        "Repositorio Dockerizado, CLI + Streamlit (2 pacientes) + MLflow UI (4 benchmarks) listos en README",
+        11,
     )
     _add_card(
         s10,
@@ -694,13 +738,13 @@ def build_pptx(chart1: Path, chart2: Path) -> Path:
         5.35,
         "Recorrido de Demo en Vivo (Multi-Paciente + Trazabilidad)",
         [
-            "1. Streamlit UI (localhost:8501): selector de Paciente activo (aislamiento patient_id) + ingesta con pausa interrupt() ante metadata faltante o cruce de paciente → vault + SQLite.",
-            "2. Tabla longitudinal interactiva: clic en cualquier estudio abre lado a lado analitos estructurados + texto médico original íntegro y descarga del archivo fuente.",
-            "3. Agente Longitudinal (5/5 OK en MLflow): Ficha Pre-Consulta por especialidad dinámica (Skill on-demand + docs citados descargables) + guardrail clínico.",
-            "4. MLflow UI (localhost:5000): runs de test (40 docs), MEDDOCAN OOD (15 casos, 0% alucinación) y Agente Longitudinal.",
+            "1. Streamlit UI (localhost:8501): selector multi-paciente (Valeria Mendoza 63 docs + José Luis Barreto Synthea 18 docs) + ingesta por archivo o carpeta local con inventario de archivos no procesables (.zip/.dcm) e interrupt() HITL.",
+            "2. Tabla longitudinal interactiva: analitos vinculados + clic directo para abrir visor lado a lado (datos estructurados + texto original + descarga del archivo fuente).",
+            "3. Agenda con Calendario Mensual visual (.ics) + Agente Longitudinal (5/5 OK): Ficha Pre-Consulta por especialidad dinámica (Skill on-demand + guardrail clínico).",
+            "4. MLflow UI (localhost:5000): 4 benchmarks trazados (test 40 docs, MEDDOCAN 15 casos, Synthea 10 años v0->v1 y Agente Longitudinal).",
         ],
         accent=TEAL,
-        font_size=12,
+        font_size=11.5,
     )
     _add_card(
         s10,
