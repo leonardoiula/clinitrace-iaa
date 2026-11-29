@@ -19,6 +19,7 @@
   - Agente + HITL Gemini: `95.0%` resueltos (`0.9895`), metadata `100.0%`, pendientes HITL `0.0%`, `\$0.000360/doc`.
   - Agente Local Ollama (`qwen2.5:7b` RX 580): `94.9%` resueltos sobre válidos (`0.9570`), `0.0%` alucinación, `\$0.00`, 100% privado (supera al Baseline cloud).
 - [x] **Validación Externa OOD (`bigbio/meddocan`, 15 casos clínicos reales en español · MLflow):** mejora `extract_v3` elevó analitos extraídos de `68` a `88` (+29,4%), `100%` hospital/médico vs anotaciones BSC y **redujo alucinaciones reales de `7,35%` (5) a `0,0%` (0)** con 2 autocorrecciones del loop verificador.
+- [x] **Validación Longitudinal End-to-End (Flujo 2 · 63 estudios 2025–2026 · MLflow):** **5/5 escenarios OK** (`evolucion_biomarcador` por sinónimo, alertas 2026, activación *on-demand* de Skill `ficha-preconsulta` con 5 tools, agenda `.ics` y guardrail adversarial con `0` violaciones).
 - [x] **Validación Real Local (Gmail → `data/private/`, gitignored):** `estudio_patologia.pdf` (3 págs) procesado 100% offline con Ollama (`grounding=100%`, HITL disparado correctamente).
 - [x] **Entregables de Defensa:** `docs/Presentacion_TP_IAA_CliniTrace.pptx` (10 slides + 2 gráficos), `docs/resultados_experimentos.md`, `docs/antecedentes.md`, `docs/presentacion_iaa_clinitrace.md` y `docs/guia_defensa_oral.md` (12 Q&A).
 - [x] **Calidad de Código:** `14/14` tests `pytest` en verde, `ruff check src tests scripts` limpio, **0 archivos privados** en Git.

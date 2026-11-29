@@ -12,7 +12,7 @@ from langgraph.prebuilt import ToolNode
 
 from clinitrace.agent.tools import build_clinical_tools
 from clinitrace.config import Settings
-from clinitrace.llm import build_chat_model, extract_token_usage
+from clinitrace.llm import build_chat_model, extract_token_usage, invoke_with_retry
 from clinitrace.storage import ClinicalStore
 from clinitrace.verifier import check_clinical_safety_guardrail
 
@@ -128,7 +128,7 @@ def build_clinical_agent_graph(
         full_messages = [SystemMessage(content=LONGITUDINAL_AGENT_SYSTEM_PROMPT)] + list(
             state["messages"]
         )
-        resp = llm_with_tools.invoke(full_messages)
+        resp = invoke_with_retry(llm_with_tools, full_messages)
         in_tok, out_tok = extract_token_usage(resp)
         return {
             "messages": [resp],

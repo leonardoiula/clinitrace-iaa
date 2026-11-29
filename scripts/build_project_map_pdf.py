@@ -223,6 +223,11 @@ SECTIONS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
                 "scripts/eval_meddocan_ood.py",
                 "Benchmark externo OOD sobre 15 casos clínicos reales en español (bigbio/meddocan + MLflow).",
             ),
+            (
+                "eval_longitudinal_agent.py",
+                "scripts/eval_longitudinal_agent.py",
+                "Evaluación end-to-end del Flujo 2 (5/5 escenarios OK: sinónimos, Skill, .ics, guardrail + MLflow).",
+            ),
         ],
     ),
 ]
