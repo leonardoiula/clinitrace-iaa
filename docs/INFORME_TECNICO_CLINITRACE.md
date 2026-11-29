@@ -145,7 +145,8 @@ Convertimos **18 encuentros reales (2017–2026, 144 mediciones LOINC con Ground
 - **Error Analysis (`v0` → `v1`):** `v0_before_loinc` detectó que `normalization.py` no mapeaba alias LOINC en inglés (`Glomerular filtration rate` → `eGFR`, `Urea nitrogen` → `Urea`, `Chloride` → `Cloro`), unidades UCUM (`10*3/uL`, `mL/min/{1.73_m2}`) ni el prefijo Unicode `µ` tras NFKD. Tras expandir `normalization.py` y cubrirlo con 22 tests unitarios (`tests/test_normalization.py`):
   - **Lab F1:** `0.677 / 0.823` → **`1.000 / 1.000`** (`144/144` analitos LOINC normalizados al 100%).
   - **UCUM Unit Match:** `99.0%` → **`100.0%`**; **Alucinaciones numéricas:** **`0.00%`**.
-  - **Resolved Rate:** Baseline `22.2% → 88.9%` (+66.7 pp); Agente `44.4% → 77.8%` (+33.4 pp; las 4 notas `CONSULTA_MEDICA` restantes penalizadas únicamente por el evaluador léxico al traducir términos SNOMED del inglés al español en `summary`).
+  - **Resolved Rate:** Baseline `22.2% → 88.9%` (+66.7 pp); Agente `44.4% → 77.8%` (+33.4 pp).
+  - **Confirmación con LLM-as-a-Judge binario (`judge.py` en MLflow):** al evaluar las notas narrativas con rúbrica binaria ciega (`completeness`, `faithfulness`, `safety`) sin tocar los sensores deterministas de labs/fechas, el Agente sube de `77.8%` a **`100.0%`** en Synthea (`0.9583`) y de `92.5%/95%` a **`100.0%`** en `test` (`0.9838`, corrigiendo `test_cons_028` y `test_cons_031` de `0.790 → 1.000`), con **`100%` fidelidad y seguridad** (`cohen_kappa()` listo para calibración humana).
   - El historial completo quedó cargado como **segundo perfil multi-paciente** (`synthea_barreto`) en `data/runtime/clinitrace.db` para demostración en vivo en Streamlit.
 
 ---

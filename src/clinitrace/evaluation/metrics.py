@@ -131,6 +131,7 @@ def score_document(
     gt: GroundTruthDocument,
     output: ExtractionOutput,
     resolved_threshold: float = 0.85,
+    narrative_judge_score: float | None = None,
 ) -> DocumentScore:
     """Calcula la scoring_function field-wise ponderada para un documento."""
     exp = gt.expected
@@ -172,9 +173,12 @@ def score_document(
             + 0.10 * lab_metrics["flag_accuracy"]
         )
     elif exp.category in (DocumentCategory.IMAGEN_O_ESTUDIO, DocumentCategory.CONSULTA_MEDICA):
-        f_score = _text_overlap_score(pred.key_findings, exp.key_findings)
-        fu_score = _text_overlap_score(pred.recommended_followups, exp.recommended_followups)
-        core_content_score = 0.70 * f_score + 0.30 * fu_score
+        if narrative_judge_score is not None:
+            core_content_score = max(0.0, min(1.0, float(narrative_judge_score)))
+        else:
+            f_score = _text_overlap_score(pred.key_findings, exp.key_findings)
+            fu_score = _text_overlap_score(pred.recommended_followups, exp.recommended_followups)
+            core_content_score = 0.70 * f_score + 0.30 * fu_score
     elif exp.category == DocumentCategory.TURNO_O_ADMINISTRATIVO:
         appt_ok = (
             1.0

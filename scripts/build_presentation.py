@@ -649,9 +649,9 @@ def build_pptx(chart1: Path, chart2: Path) -> Path:
         5.35,
         "1. Paráfrasis en Consultas Narrativas",
         [
-            "Únicos 2 docs < 0.85 en Gemini: test_cons_028 y test_cons_031 (score 0.79; 0.74 en Ollama).",
-            "Fecha, metadata y sentido clínico eran correctos, pero el modelo parafraseó viñetas y el overlap léxico (>= 50%) penalizó.",
-            "Aprendizaje: complementar F1 léxico con LLM-as-a-Judge calibrado con Kappa humano en texto narrativo.",
+            "Únicos 2 docs < 0.85 en test Gemini (test_cons_028, 031: 0.79) y 4 notas EN->ES en Synthea penalizadas por overlap léxico.",
+            "Solución implementada (judge.py): LLM-as-a-Judge binario ciego (completeness, faithfulness, safety) + cohen_kappa() en MLflow.",
+            "Resultado: Synthea 77.8% -> 100.0% (0.9583) y test -> 100.0% (0.9838), manteniendo 100% fidelidad y seguridad (reportando ambos scores por transparencia).",
         ],
         accent=BLUE,
         font_size=11.5,
@@ -692,7 +692,7 @@ def build_pptx(chart1: Path, chart2: Path) -> Path:
     _add_header(
         s9,
         "9. Relato Real del Desarrollo con Agentes (Bloqueos y Pivotes)",
-        "Agentic Coding con SPEC.md, AGENTS.md, 3 ADRs, SKILL.md, pytest (38 tests) y ruff en cada commit",
+        "Agentic Coding con SPEC.md, AGENTS.md, 3 ADRs, SKILL.md, pytest (41 tests) y ruff en cada commit",
         10,
     )
     blocks = [

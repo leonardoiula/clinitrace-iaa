@@ -4,10 +4,11 @@ Todos los cambios relevantes del proyecto se registran aquí.
 
 ## [0.5.1] - 2026-11-29
 ### Added
+- **LLM-as-a-Judge binario para textos narrativos (`src/clinitrace/evaluation/judge.py`, `scripts/eval_narrative_judge.py`):** rúbrica binaria ciega (`clinical_completeness`, `factual_faithfulness`, `clinical_safety`) con `cohen_kappa()` y caché en disco, comparada contra el evaluador léxico en MLflow sobre Synthea (`77.8% -> 100.0%`, `0.9583`) y `test` (`test_cons_028/031: 0.790 -> 1.000`, `0.9838`), manteniendo `100%` fidelidad y seguridad.
 - **Benchmark externo multi-año MITRE Synthea (`scripts/eval_synthea_longitudinal.py`):** 18 encuentros reales (2017–2026, 144 mediciones LOINC con Ground Truth exacto) de un paciente crónico evaluados en MLflow (`synthea_v0_before_loinc_*` vs `synthea_v1_after_loinc_*`).
 - **Normalización bilingüe LOINC/UCUM (`src/clinitrace/normalization.py`):** alias LOINC en inglés/español (`eGFR`, `Urea nitrogen`, `Chloride`, electrolitos, `Glucosuria`) + unidades UCUM (`10*3/uL`, `mL/min/{1.73_m2}`, `mmol/L`, `pH`) + corrección Unicode micro (`µ`/`μ` → `u`). En Synthea: **Lab F1 `0.677/0.823 -> 1.000`**, **Canonical Match `100%` (`144/144`)**, **Unit Match `100%`**, **`0.00%` alucinaciones**.
 - **Segundo perfil multi-paciente en vivo:** `José Luis Barreto (MITRE Synthea)` (`patient_id="synthea_barreto"`, 18 docs 2017–2026, 10 biomarcadores, 37 alertas, 2 turnos y vault original) cargado en `data/runtime/clinitrace.db`.
-- **Tests (`tests/test_normalization.py`):** 22 nuevos casos unitarios LOINC/UCUM (`38/38` tests pasando).
+- **Tests (`tests/test_normalization.py`, `tests/test_judge.py`):** 25 nuevos casos unitarios (`41/41` tests pasando).
 
 ## [0.5.0] - 2026-11-29
 ### Added
