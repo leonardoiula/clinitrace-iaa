@@ -204,9 +204,9 @@ SECTIONS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
                 "Lectura PDF página a página y escaneo por carpeta separando soportados vs .zip/.dcm/.jpg.",
             ),
             (
-                "metrics.py & runner.py",
-                "src/clinitrace/evaluation/metrics.py",
-                "Scoring function field-wise ponderada, tokens/costo por doc resuelto y runner MLflow.",
+                "metrics.py, judge.py & runner.py",
+                "src/clinitrace/evaluation/judge.py",
+                "Scoring field-wise, LLM-as-a-Judge binario con cohen_kappa(), tokens/costo y runner MLflow.",
             ),
             (
                 "llm.py",

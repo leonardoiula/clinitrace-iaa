@@ -51,15 +51,18 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000
 | **Agente Local** (`ollama / qwen2.5:7b` RX 580) | **`94.9%`** (37/39) | **`0.9570`** | **`100.0%`** | `0.8376` | `18.96 s` | **`\$0.000000`** | **100% local** |
 
 - **Validación Externa Out-of-Distribution (`bigbio/meddocan`, 15 casos clínicos reales en español):** Agente v3 extrajo **`88` analitos reales (+29,4% vs `68` baseline)**, acertó **`100%` hospital/médico** vs anotaciones humanas BSC y **eliminó las 5 alucinaciones numéricas del baseline (`7.35% → 0.0%`)** mediante 2 autocorrecciones del loop verificador.
+- **Validación Externa Longitudinal 10 Años (`MITRE Synthea`, 18 encuentros, 144 mediciones LOINC):** tras ampliar `normalization.py` con alias bilingües LOINC/UCUM y corregir Unicode micro (`µ → μ`), **Lab F1 subió de `0.677/0.823` a `1.000`** (`144/144` analitos unificados, `100%` unidades UCUM, `0.0%` alucinaciones). Cargado como 2do perfil multi-paciente (`José Luis Barreto`) en Streamlit.
+- **LLM-as-a-Judge Binario (`judge.py` · MLflow):** sobre textos narrativos (`CONSULTA_MEDICA` e `IMAGEN_O_ESTUDIO`), confirmó `100%` fidelidad y seguridad clínica, elevando resolución del Agente a **`100.0%`** en Synthea (`0.9583`) y `test` (`0.9838`), con `cohen_kappa()` integrado.
 - **Agente Longitudinal ReAct (Flujo 2, 2 años de historial · 63 estudios):** **`5/5` escenarios OK** (evolución por sinónimos, alertas 2026, activación *on-demand* de Skill `ficha-preconsulta`, agenda `.ics` y guardrail adversarial con `0` violaciones).
 
 ## Artefactos de Ingeniería Agéntica y Documentación
 
+- **Guía Ejecutiva del Estado Actual (punto de entrada recomendado):** [docs/GUIA_ESTADO_ACTUAL_CLINITRACE.md](docs/GUIA_ESTADO_ACTUAL_CLINITRACE.md)
 - **Informe Técnico Integral (lectura completa del proyecto, agente y benchmarks):** [docs/INFORME_TECNICO_CLINITRACE.md](docs/INFORME_TECNICO_CLINITRACE.md)
 - **Mapa navegable en PDF (links locales y GitHub):** [docs/Mapa_Proyecto_CliniTrace.pdf](docs/Mapa_Proyecto_CliniTrace.pdf)
 - Especificación del sistema e hipótesis: [SPEC.md](SPEC.md)
-- Reporte experimental (`test` congelado · Local vs API): [docs/resultados_experimentos.md](docs/resultados_experimentos.md)
-- Presentación PowerPoint final (10 slides + gráficos): [docs/Presentacion_TP_IAA_CliniTrace.pptx](docs/Presentacion_TP_IAA_CliniTrace.pptx)
+- Reporte experimental (`test` congelado · Local vs API · OOD · Juez): [docs/resultados_experimentos.md](docs/resultados_experimentos.md)
+- Presentación PowerPoint final (11 slides + gráficos): [docs/Presentacion_TP_IAA_CliniTrace.pptx](docs/Presentacion_TP_IAA_CliniTrace.pptx)
 - Guion de presentación oral (15 min) y guía de defensa (12 Q&A): [docs/presentacion_iaa_clinitrace.md](docs/presentacion_iaa_clinitrace.md) · [docs/guia_defensa_oral.md](docs/guia_defensa_oral.md)
 - Revisión de mercado y literatura científica: [docs/antecedentes.md](docs/antecedentes.md)
 - Reglas para agentes de código: [AGENTS.md](AGENTS.md)
