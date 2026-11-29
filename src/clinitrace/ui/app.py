@@ -1,10 +1,10 @@
-"""Frontend liviano en Streamlit para demostrar CliniTrace de punta a punta.
+"""Frontend liviano en Streamlit para demostrar CliniTrace de punta a punta (multi-paciente).
 
 Tabs:
-1. Ingesta & HITL Conversacional (LangGraph interrupt + resume)
-2. Historia Clínica & Evolución de Biomarcadores
-3. Agenda de Turnos & Exportar .ics
-4. Asistente Longitudinal & Ficha Pre-Consulta (Agente ReAct + Skill + Guardrails)
+1. Ingesta & HITL Conversacional (LangGraph interrupt + resume + alerta de cruce de paciente)
+2. Historia Clínica & Evolución de Biomarcadores (filtros dinámicos por paciente)
+3. Agenda de Turnos & Exportar .ics (aislada por paciente)
+4. Asistente Longitudinal & Ficha Pre-Consulta (selectores dinámicos de especialidad y biomarcador)
 """
 
 from __future__ import annotations
@@ -39,20 +39,43 @@ if "checkpointer" not in st.session_state:
     st.session_state.checkpointer = InMemorySaver()
 if "pending_hitl" not in st.session_state:
     st.session_state.pending_hitl = None
-if "chat_messages" not in st.session_state:
-    st.session_state.chat_messages = []
+if "chat_messages_by_patient" not in st.session_state:
+    st.session_state.chat_messages_by_patient = {}
 
 settings = get_settings()
 store = _get_store()
 
-st.title("CliniTrace — Historia Clínica Longitudinal Agéntica")
-st.caption(
-    "TP Integrador IA Agéntica (UBA 2026) · LangGraph + Sensor Determinista + HITL + MLflow + Local/API. "
-    "**Aviso:** No diagnostica ni prescribe tratamientos."
-)
-
 with st.sidebar:
-    st.header("Configuración de Motor LLM")
+    st.header("Paciente Activo")
+    patients = store.list_patients()
+    patient_ids = [p["patient_id"] for p in patients]
+    patient_labels = {
+        p["patient_id"]: f"{p['display_name']} ({p['docs_count']} estudios)"
+        for p in patients
+    }
+    active_patient_id = st.selectbox(
+        "Seleccioná el historial",
+        options=patient_ids,
+        format_func=lambda pid: patient_labels[pid],
+    )
+    active_patient = next(p for p in patients if p["patient_id"] == active_patient_id)
+
+    with st.expander("+ Crear nuevo perfil de paciente"):
+        new_name = st.text_input("Nombre del paciente", placeholder="Ej. Juan Pérez")
+        new_notes = st.text_input("Nota breve (opcional)", placeholder="Ej. Seguimiento clínica")
+        if st.button("Crear paciente", use_container_width=True):
+            if new_name.strip():
+                slug = "".join(
+                    ch if ch.isalnum() else "_" for ch in new_name.strip().lower()
+                ).strip("_")
+                store.upsert_patient(slug or f"pac_{uuid.uuid4().hex[:6]}", new_name.strip(), new_notes)
+                st.success(f"Perfil '{new_name.strip()}' creado.")
+                st.rerun()
+            else:
+                st.warning("Ingresá un nombre para crear el perfil.")
+
+    st.divider()
+    st.header("Motor LLM")
     provider = st.selectbox(
         "Proveedor",
         options=["google_genai", "ollama", "mock"],
@@ -68,8 +91,8 @@ with st.sidebar:
     hitl_enabled = st.toggle("Activar Human-in-the-Loop (interrupt)", value=True)
 
     st.divider()
-    st.subheader("Cargar demo sintética rápida")
-    if st.button("Cargar 10 estudios sintéticos (dev)", use_container_width=True):
+    st.subheader("Cargar demo sintética")
+    if st.button("Cargar 10 estudios sintéticos en este perfil", use_container_width=True):
         ds_dir = PROJECT_ROOT / "data" / "synthetic"
         if (ds_dir / "dev.jsonl").exists():
             docs = load_split(ds_dir, "dev")[:10]
@@ -77,12 +100,30 @@ with st.sidebar:
             for gt in docs:
                 if gt.expected.is_relevant_clinical:
                     store.upsert_document(
-                        gt.doc_id, gt.raw_document.filename, gt.raw_document.raw_text, gt.expected
+                        gt.doc_id,
+                        gt.raw_document.filename,
+                        gt.raw_document.raw_text,
+                        gt.expected,
+                        patient_id=active_patient_id,
                     )
                     loaded += 1
-            st.success(f"Se cargaron {loaded} estudios sintéticos en la base local.")
+            st.success(f"Se cargaron {loaded} estudios en '{active_patient['display_name']}'.")
+            st.rerun()
         else:
             st.error("Primero corré `python -m clinitrace generate-dataset`.")
+
+# Metadatos dinámicos del paciente activo
+distinct_analytes = store.list_distinct_analytes(patient_id=active_patient_id)
+distinct_specialties = store.list_distinct_specialties(patient_id=active_patient_id)
+patient_docs = store.search_documents(limit=200, patient_id=active_patient_id)
+patient_appts = store.list_appointments(patient_id=active_patient_id)
+
+st.title("CliniTrace — Historia Clínica Longitudinal Agéntica")
+st.info(
+    f"**Paciente activo:** {active_patient['display_name']} (`{active_patient_id}`) · "
+    f"**{len(patient_docs)}** estudios · **{len(distinct_analytes)}** biomarcadores · "
+    f"**{len(patient_appts)}** turnos · *Aviso: No diagnostica ni prescribe tratamientos.*"
+)
 
 tab_ingest, tab_history, tab_calendar, tab_chat = st.tabs(
     [
@@ -94,7 +135,7 @@ tab_ingest, tab_history, tab_calendar, tab_chat = st.tabs(
 )
 
 with tab_ingest:
-    st.subheader("Ingestar estudio clínico (PDF o texto/mail)")
+    st.subheader(f"Ingestar estudio clínico para: {active_patient['display_name']}")
     uploaded = st.file_uploader("Subí un PDF o TXT", type=["pdf", "txt"])
     pasted_text = st.text_area("O pegá el texto de un estudio / correo médico", height=160)
 
@@ -113,7 +154,7 @@ with tab_ingest:
         raw_text = pasted_text.strip()
 
     if st.button("Procesar con Grafo Agéntico", type="primary", disabled=not raw_text):
-        thread_id = f"ui_{uuid.uuid4().hex[:8]}"
+        thread_id = f"ui_{active_patient_id}_{uuid.uuid4().hex[:8]}"
         raw_doc = RawDocument(
             doc_id=f"doc_{uuid.uuid4().hex[:8]}",
             filename=filename,
@@ -126,6 +167,8 @@ with tab_ingest:
             model_name=model_name,
             store=store,
             checkpointer=st.session_state.checkpointer,
+            patient_id=active_patient_id,
+            expected_patient_name=active_patient["display_name"],
         )
         with st.spinner("Ejecutando ruteo, extracción y verificación de grounding..."):
             result = graph.invoke(
@@ -141,6 +184,8 @@ with tab_ingest:
         if "__interrupt__" in result:
             st.session_state.pending_hitl = {
                 "thread_id": thread_id,
+                "patient_id": active_patient_id,
+                "patient_name": active_patient["display_name"],
                 "provider": provider,
                 "model_name": model_name,
                 "payload": result["__interrupt__"][0].value,
@@ -149,15 +194,16 @@ with tab_ingest:
         else:
             st.session_state.pending_hitl = None
             st.success(
-                f"Documento procesado y guardado ({result['record'].category.value}). "
+                f"Documento guardado en '{active_patient['display_name']}' "
+                f"({result['record'].category.value}). "
                 f"Grounding: {result['verification'].grounding_rate:.0%}"
             )
             st.json(result["record"].model_dump(mode="json"))
 
-    if st.session_state.pending_hitl:
+    if st.session_state.pending_hitl and st.session_state.pending_hitl["patient_id"] == active_patient_id:
         pending = st.session_state.pending_hitl
         payload = pending["payload"]
-        st.info("**Motivos de pausa HITL:** " + " | ".join(payload.get("reasons", [])))
+        st.warning("**Motivos de pausa HITL:** " + " | ".join(payload.get("reasons", [])))
         with st.expander("Ver borrador extraído antes de confirmar"):
             st.json(payload.get("current_record", {}))
 
@@ -171,6 +217,8 @@ with tab_ingest:
                 model_name=pending["model_name"],
                 store=store,
                 checkpointer=st.session_state.checkpointer,
+                patient_id=pending["patient_id"],
+                expected_patient_name=pending["patient_name"],
             )
             resumed = graph.invoke(
                 Command(resume=user_reply or "OK"),
@@ -181,11 +229,22 @@ with tab_ingest:
             st.json(resumed["record"].model_dump(mode="json"))
 
 with tab_history:
-    st.subheader("Historia Clínica Longitudinal")
-    docs = store.search_documents(limit=100)
-    if not docs:
-        st.info("Todavía no hay estudios cargados. Usá la pestaña 1 o el botón lateral de demo.")
+    st.subheader(f"Historia Clínica Longitudinal — {active_patient['display_name']}")
+    if not patient_docs:
+        st.info(
+            f"Todavía no hay estudios cargados para '{active_patient['display_name']}'. "
+            "Usá la pestaña 1 o el botón lateral de demo."
+        )
     else:
+        spec_filter = st.selectbox(
+            "Filtrar estudios por especialidad",
+            options=["Todas"] + distinct_specialties,
+        )
+        filtered_docs = (
+            patient_docs
+            if spec_filter == "Todas"
+            else [d for d in patient_docs if d.get("specialty") == spec_filter]
+        )
         df_docs = pd.DataFrame(
             [
                 {
@@ -196,41 +255,33 @@ with tab_history:
                     "Médico": d["ordering_physician"] or "No informado",
                     "Institución": d["provider_name"] or "No informado",
                 }
-                for d in docs
+                for d in filtered_docs
             ]
         )
         st.dataframe(df_docs, use_container_width=True)
 
         col1, col2 = st.columns(2)
         with col1:
-            st.markdown("#### Evolución de Biomarcador")
-            analyte_query = st.selectbox(
-                "Biomarcador canónico",
-                options=[
-                    "TSH",
-                    "T4 Libre",
-                    "Ferritina",
-                    "Hemoglobina",
-                    "Vitamina D",
-                    "Glucemia",
-                    "HbA1c",
-                    "Colesterol LDL",
-                ],
-            )
-            series = store.get_biomarker_series(analyte_query)
-            if series:
-                df_s = pd.DataFrame(series)
-                st.line_chart(df_s.set_index("study_date")["value"])
-                st.dataframe(
-                    df_s[["study_date", "value_text", "unit", "ref_text", "flag", "source_quote"]],
-                    use_container_width=True,
+            st.markdown("#### Evolución de Biomarcador (dinámico)")
+            if distinct_analytes:
+                analyte_query = st.selectbox(
+                    "Elegí un biomarcador presente en este historial",
+                    options=distinct_analytes,
                 )
+                series = store.get_biomarker_series(analyte_query, patient_id=active_patient_id)
+                if series:
+                    df_s = pd.DataFrame(series)
+                    st.line_chart(df_s.set_index("study_date")["value"])
+                    st.dataframe(
+                        df_s[["study_date", "value_text", "unit", "ref_text", "flag", "source_quote"]],
+                        use_container_width=True,
+                    )
             else:
-                st.caption(f"Sin mediciones registradas para {analyte_query}.")
+                st.caption("Sin mediciones de laboratorio cargadas para este paciente.")
 
         with col2:
             st.markdown("#### Valores Fuera de Rango (con cita fuente)")
-            alerts = store.get_out_of_range()
+            alerts = store.get_out_of_range(patient_id=active_patient_id)
             if alerts:
                 st.dataframe(
                     pd.DataFrame(alerts)[
@@ -242,72 +293,129 @@ with tab_history:
                 st.caption("Sin valores fuera de rango registrados.")
 
 with tab_calendar:
-    st.subheader("Agenda de Turnos Médicos")
-    appts = store.list_appointments()
-    if appts:
-        st.dataframe(pd.DataFrame(appts), use_container_width=True)
-        ics_path = store.export_appointments_ics(PROJECT_ROOT / "data" / "runtime" / "turnos.ics")
+    st.subheader(f"Agenda de Turnos Médicos — {active_patient['display_name']}")
+    if patient_appts:
+        st.dataframe(pd.DataFrame(patient_appts), use_container_width=True)
+        ics_path = store.export_appointments_ics(
+            PROJECT_ROOT / "data" / "runtime" / f"turnos_{active_patient_id}.ics",
+            patient_id=active_patient_id,
+        )
         st.download_button(
             "Descargar agenda (.ics para Google/Apple Calendar)",
             data=ics_path.read_bytes(),
-            file_name="turnos_clinitrace.ics",
+            file_name=f"turnos_{active_patient_id}.ics",
             mime="text/calendar",
         )
     else:
-        st.info("No hay turnos agendados todavía.")
+        st.info(f"No hay turnos agendados para '{active_patient['display_name']}'.")
 
     with st.form("nuevo_turno"):
         st.markdown("#### Agendar nuevo turno")
         c1, c2 = st.columns(2)
         dt_iso = c1.text_input("Fecha y hora ISO", value="2026-12-10T10:30:00")
-        spec = c2.text_input("Especialidad", value="Endocrinología")
-        phys = c1.text_input("Médico", value="Dra. Carolina Gómez")
-        loc = c2.text_input("Institución / Consultorio", value="Consultorio Integral Belgrano")
-        notes = st.text_input("Notas", value="Llevar últimos laboratorios y ecografía.")
+        spec = c2.text_input(
+            "Especialidad",
+            value=distinct_specialties[0] if distinct_specialties else "Clínica Médica",
+        )
+        phys = c1.text_input("Médico", value="")
+        loc = c2.text_input("Institución / Consultorio", value="")
+        notes = st.text_input("Notas", value="Llevar últimos laboratorios y estudios previos.")
         if st.form_submit_button("Guardar turno"):
             store.add_appointment(
                 AppointmentRecord(
                     datetime_iso=dt_iso,
                     specialty=spec,
-                    physician=phys,
-                    location=loc,
-                    notes=notes,
-                )
+                    physician=phys or None,
+                    location=loc or None,
+                    notes=notes or None,
+                ),
+                patient_id=active_patient_id,
             )
             st.success("Turno guardado (idempotente).")
             st.rerun()
 
 with tab_chat:
-    st.subheader("Asistente Longitudinal & Ficha Pre-Consulta")
-    col_q1, col_q2 = st.columns(2)
-    quick_prompt = None
-    if col_q1.button("Generar Ficha Pre-Consulta (Skill)", use_container_width=True):
-        quick_prompt = (
-            "Preparame una ficha pre-consulta completa para llevar a mi próximo turno "
-            "de Endocrinología siguiendo el procedimiento oficial."
-        )
-    if col_q2.button("Ver evolución de TSH y valores alterados", use_container_width=True):
-        quick_prompt = "¿Cómo evolucionó mi TSH y qué valores fuera de rango tengo registrados?"
+    st.subheader(f"Asistente Longitudinal & Ficha Pre-Consulta — {active_patient['display_name']}")
 
-    for msg in st.session_state.chat_messages:
+    col_ficha, col_bio = st.columns(2)
+    quick_prompt = None
+
+    with col_ficha:
+        st.markdown("**1. Generar Ficha Pre-Consulta (Skill oficial)**")
+        spec_options = (
+            ["General (todas las especialidades)"]
+            + distinct_specialties
+            + ["Otra especialidad (escribir)..."]
+        )
+        chosen_spec = st.selectbox(
+            "Especialidad para la ficha",
+            options=spec_options,
+            key=f"ficha_spec_{active_patient_id}",
+        )
+        custom_spec = ""
+        if chosen_spec == "Otra especialidad (escribir)...":
+            custom_spec = st.text_input(
+                "Escribí la especialidad",
+                placeholder="Ej. Neurología, Reumatología",
+                key=f"ficha_custom_{active_patient_id}",
+            )
+        if st.button("Generar Ficha Pre-Consulta", use_container_width=True, type="primary"):
+            if chosen_spec == "General (todas las especialidades)":
+                quick_prompt = (
+                    "Preparame una ficha pre-consulta general (cubriendo todas las especialidades "
+                    "y los últimos 6 meses de estudios) siguiendo el procedimiento oficial."
+                )
+            else:
+                target_spec = custom_spec.strip() if chosen_spec.startswith("Otra") else chosen_spec
+                if target_spec:
+                    quick_prompt = (
+                        f"Preparame una ficha pre-consulta completa para llevar a mi consulta "
+                        f"de {target_spec} siguiendo el procedimiento oficial."
+                    )
+                else:
+                    st.warning("Escribí el nombre de la especialidad.")
+
+    with col_bio:
+        st.markdown("**2. Consultar Evolución de un Biomarcador**")
+        if distinct_analytes:
+            chosen_analyte = st.selectbox(
+                "Biomarcador presente en el historial",
+                options=distinct_analytes,
+                key=f"chat_analyte_{active_patient_id}",
+            )
+            if st.button(f"Analizar evolución de {chosen_analyte}", use_container_width=True):
+                quick_prompt = (
+                    f"¿Cómo evolucionó mi {chosen_analyte} a lo largo del tiempo? "
+                    "Mostrame fechas, valores, unidades, cambios y si estuvo fuera de rango."
+                )
+        else:
+            st.caption("Cargá al menos un laboratorio para habilitar consultas rápidas de biomarcadores.")
+
+    st.divider()
+    chat_history = st.session_state.chat_messages_by_patient.setdefault(active_patient_id, [])
+    for msg in chat_history:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
 
-    user_input = st.chat_input("Preguntá sobre tus estudios, tendencias o turnos...") or quick_prompt
+    user_input = (
+        st.chat_input(f"Preguntá sobre el historial de {active_patient['display_name']}...")
+        or quick_prompt
+    )
     if user_input:
-        st.session_state.chat_messages.append({"role": "user", "content": user_input})
+        chat_history.append({"role": "user", "content": user_input})
         with st.chat_message("user"):
             st.markdown(user_input)
         with st.chat_message("assistant"):
-            with st.spinner("Consultando historia clínica con tools..."):
+            with st.spinner("Consultando historia clínica del paciente activo con tools..."):
                 res = ask_clinical_agent(
                     query=user_input,
                     settings=settings,
                     store=store,
                     provider=provider,
                     model_name=model_name,
+                    patient_id=active_patient_id,
                 )
             st.markdown(res["answer"])
             if res["guardrail_triggered"]:
                 st.caption("Guardrail de seguridad clínica activado.")
-        st.session_state.chat_messages.append({"role": "assistant", "content": res["answer"]})
+        chat_history.append({"role": "assistant", "content": res["answer"]})

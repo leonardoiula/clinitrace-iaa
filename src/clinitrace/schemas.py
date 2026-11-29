@@ -85,6 +85,9 @@ class ClinicalDocumentRecord(BaseModel):
     """Registro clínico estructurado y trazable a su fuente."""
 
     category: DocumentCategory
+    patient_name: str | None = Field(
+        default=None, description="Nombre completo del paciente si figura en el documento."
+    )
     study_date: str | None = Field(
         default=None, description="Fecha del estudio o consulta en formato ISO YYYY-MM-DD."
     )

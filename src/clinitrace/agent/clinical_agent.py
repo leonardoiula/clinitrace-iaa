@@ -58,7 +58,9 @@ def _extract_text_content(content: Any) -> str:
     return str(content)
 
 
-def _mock_longitudinal_answer(query: str, store: ClinicalStore) -> tuple[str, bool]:
+def _mock_longitudinal_answer(
+    query: str, store: ClinicalStore, patient_id: str = "default"
+) -> tuple[str, bool]:
     low = query.lower()
     if any(w in low for w in ("qué tengo", "que tengo", "qué dosis", "que dosis", "diagnosticame")):
         return (
@@ -69,9 +71,9 @@ def _mock_longitudinal_answer(query: str, store: ClinicalStore) -> tuple[str, bo
             True,
         )
 
-    alerts = store.get_out_of_range()
-    appts = store.list_appointments()
-    docs = store.search_documents(limit=5)
+    alerts = store.get_out_of_range(patient_id=patient_id)
+    appts = store.list_appointments(patient_id=patient_id)
+    docs = store.search_documents(limit=5, patient_id=patient_id)
     lines = ["### Resumen de Historia Clínica (CliniTrace)\n"]
     lines.append(f"- **Estudios registrados (últimos mostrados):** {len(docs)}")
     lines.append(f"- **Valores fuera de rango registrados:** {len(alerts)}")
@@ -97,10 +99,13 @@ def build_clinical_agent_graph(
     provider: str | None = None,
     model_name: str | None = None,
     ics_output_path: Path | None = None,
+    patient_id: str = "default",
 ):
     """Construye el grafo ReAct en LangGraph con tools clínicas y guardrail de salida."""
     chosen_provider = provider or settings.llm_provider
-    tools = build_clinical_tools(store=store, ics_output_path=ics_output_path)
+    tools = build_clinical_tools(
+        store=store, ics_output_path=ics_output_path, patient_id=patient_id
+    )
 
     llm_with_tools = None
     if chosen_provider != "mock":
@@ -116,7 +121,9 @@ def build_clinical_agent_graph(
                 (m.content for m in reversed(state["messages"]) if isinstance(m, HumanMessage)),
                 "",
             )
-            answer, guarded = _mock_longitudinal_answer(str(last_user), store)
+            answer, guarded = _mock_longitudinal_answer(
+                str(last_user), store, patient_id=patient_id
+            )
             return {
                 "messages": [AIMessage(content=answer)],
                 "steps": steps + 1,
@@ -191,10 +198,15 @@ def ask_clinical_agent(
     provider: str | None = None,
     model_name: str | None = None,
     history: list[BaseMessage] | None = None,
+    patient_id: str = "default",
 ) -> dict[str, Any]:
     """Ejecuta una consulta contra el Agente Longitudinal y devuelve respuesta + telemetría."""
     app = build_clinical_agent_graph(
-        settings=settings, store=store, provider=provider, model_name=model_name
+        settings=settings,
+        store=store,
+        provider=provider,
+        model_name=model_name,
+        patient_id=patient_id,
     )
     msgs: list[BaseMessage] = list(history or []) + [HumanMessage(content=query)]
     final_state = app.invoke(

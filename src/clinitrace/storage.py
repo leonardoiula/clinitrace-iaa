@@ -1,4 +1,4 @@
-"""Almacenamiento SQLite idempotente para Historia Clínica Longitudinal y Agenda de Turnos."""
+"""Almacenamiento SQLite idempotente y multi-paciente para Historia Clínica Longitudinal y Agenda."""
 
 from __future__ import annotations
 
@@ -17,13 +17,16 @@ from clinitrace.schemas import (
     DocumentCategory,
 )
 
+DEFAULT_PATIENT_ID = "default"
+DEFAULT_PATIENT_NAME = "Paciente Demo (Valeria Mendoza)"
+
 
 def compute_document_hash(raw_text: str) -> str:
     return hashlib.sha256(raw_text.strip().encode("utf-8")).hexdigest()
 
 
 class ClinicalStore:
-    """Repositorio SQLite idempotente para documentos, biomarcadores y turnos."""
+    """Repositorio SQLite idempotente con aislamiento estricto por patient_id."""
 
     def __init__(self, db_path: Path) -> None:
         self.db_path = Path(db_path)
@@ -36,13 +39,27 @@ class ClinicalStore:
         conn.execute("PRAGMA foreign_keys = ON;")
         return conn
 
+    def _ensure_column(self, conn: sqlite3.Connection, table: str, column: str, col_def: str) -> None:
+        cols = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()}
+        if column not in cols:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {col_def}")
+
     def _init_schema(self) -> None:
+        now_iso = datetime.now().isoformat(timespec="seconds")
         with self._connect() as conn:
             conn.executescript(
                 """
+                CREATE TABLE IF NOT EXISTS patients (
+                    patient_id TEXT PRIMARY KEY,
+                    display_name TEXT NOT NULL,
+                    notes TEXT,
+                    created_at TEXT NOT NULL
+                );
+
                 CREATE TABLE IF NOT EXISTS documents (
                     doc_id TEXT PRIMARY KEY,
-                    document_hash TEXT UNIQUE NOT NULL,
+                    patient_id TEXT NOT NULL DEFAULT 'default',
+                    document_hash TEXT NOT NULL,
                     filename TEXT NOT NULL,
                     category TEXT NOT NULL,
                     study_date TEXT,
@@ -54,11 +71,13 @@ class ClinicalStore:
                     key_findings_json TEXT NOT NULL,
                     followups_json TEXT NOT NULL,
                     raw_text TEXT NOT NULL,
-                    created_at TEXT NOT NULL
+                    created_at TEXT NOT NULL,
+                    UNIQUE(patient_id, document_hash)
                 );
 
                 CREATE TABLE IF NOT EXISTS lab_results (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    patient_id TEXT NOT NULL DEFAULT 'default',
                     doc_id TEXT NOT NULL,
                     study_date TEXT,
                     analyte_raw TEXT NOT NULL,
@@ -75,11 +94,9 @@ class ClinicalStore:
                     FOREIGN KEY (doc_id) REFERENCES documents(doc_id) ON DELETE CASCADE
                 );
 
-                CREATE INDEX IF NOT EXISTS idx_lab_analyte_date
-                    ON lab_results (analyte_canonical, study_date);
-
                 CREATE TABLE IF NOT EXISTS appointments (
                     appointment_id TEXT PRIMARY KEY,
+                    patient_id TEXT NOT NULL DEFAULT 'default',
                     datetime_iso TEXT NOT NULL,
                     specialty TEXT NOT NULL,
                     physician TEXT,
@@ -87,10 +104,100 @@ class ClinicalStore:
                     notes TEXT,
                     linked_doc_ids_json TEXT NOT NULL,
                     status TEXT NOT NULL DEFAULT 'pendiente',
-                    UNIQUE(datetime_iso, specialty, physician)
+                    UNIQUE(patient_id, datetime_iso, specialty, physician)
                 );
                 """
             )
+            # Migración automática idempotente para bases SQLite creadas antes de soporte multi-paciente
+            self._ensure_column(conn, "documents", "patient_id", "TEXT NOT NULL DEFAULT 'default'")
+            self._ensure_column(conn, "lab_results", "patient_id", "TEXT NOT NULL DEFAULT 'default'")
+            self._ensure_column(conn, "appointments", "patient_id", "TEXT NOT NULL DEFAULT 'default'")
+
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_docs_patient ON documents (patient_id, study_date)"
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_lab_patient_analyte_date "
+                "ON lab_results (patient_id, analyte_canonical, study_date)"
+            )
+            conn.execute(
+                "INSERT OR IGNORE INTO patients (patient_id, display_name, notes, created_at) "
+                "VALUES (?, ?, ?, ?)",
+                (
+                    DEFAULT_PATIENT_ID,
+                    DEFAULT_PATIENT_NAME,
+                    "Perfil por defecto (historial sintético longitudinal 2025-2026).",
+                    now_iso,
+                ),
+            )
+
+    def upsert_patient(self, patient_id: str, display_name: str, notes: str = "") -> str:
+        clean_id = patient_id.strip().lower().replace(" ", "_")
+        if not clean_id:
+            clean_id = DEFAULT_PATIENT_ID
+        now_iso = datetime.now().isoformat(timespec="seconds")
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO patients (patient_id, display_name, notes, created_at)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(patient_id) DO UPDATE SET
+                    display_name = excluded.display_name,
+                    notes = CASE WHEN excluded.notes != '' THEN excluded.notes ELSE patients.notes END
+                """,
+                (clean_id, display_name.strip() or clean_id, notes.strip(), now_iso),
+            )
+        return clean_id
+
+    def list_patients(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT p.patient_id, p.display_name, p.notes, p.created_at,
+                       (SELECT COUNT(*) FROM documents d WHERE d.patient_id = p.patient_id) AS docs_count,
+                       (SELECT COUNT(*) FROM appointments a WHERE a.patient_id = p.patient_id) AS appts_count
+                FROM patients p
+                ORDER BY p.created_at ASC
+                """
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    def get_patient(self, patient_id: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT patient_id, display_name, notes, created_at FROM patients WHERE patient_id = ?",
+                (patient_id,),
+            ).fetchone()
+        return dict(row) if row else None
+
+    def list_distinct_analytes(self, patient_id: str = DEFAULT_PATIENT_ID) -> list[str]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT analyte_canonical, COUNT(*) AS n
+                FROM lab_results
+                WHERE patient_id = ?
+                GROUP BY analyte_canonical
+                ORDER BY n DESC, analyte_canonical ASC
+                """,
+                (patient_id,),
+            ).fetchall()
+        return [str(r["analyte_canonical"]) for r in rows]
+
+    def list_distinct_specialties(self, patient_id: str = DEFAULT_PATIENT_ID) -> list[str]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT DISTINCT specialty FROM (
+                    SELECT specialty FROM documents WHERE patient_id = ? AND specialty IS NOT NULL AND TRIM(specialty) != ''
+                    UNION
+                    SELECT specialty FROM appointments WHERE patient_id = ? AND specialty IS NOT NULL AND TRIM(specialty) != ''
+                )
+                ORDER BY specialty ASC
+                """,
+                (patient_id, patient_id),
+            ).fetchall()
+        return [str(r["specialty"]) for r in rows]
 
     def upsert_document(
         self,
@@ -98,35 +205,45 @@ class ClinicalStore:
         filename: str,
         raw_text: str,
         record: ClinicalDocumentRecord,
+        patient_id: str = DEFAULT_PATIENT_ID,
     ) -> tuple[str, bool]:
-        """Persiste un documento clínico de forma idempotente por document_hash.
-
-        Retorna (doc_id_persistido, created_bool). Si el hash ya existe, actualiza
-        metadata/resultados sin duplicar registros.
-        """
+        """Persiste un documento clínico de forma idempotente por (patient_id, document_hash)."""
         doc_hash = compute_document_hash(raw_text)
         now_iso = datetime.now().isoformat(timespec="seconds")
 
         with self._connect() as conn:
+            conn.execute(
+                "INSERT OR IGNORE INTO patients (patient_id, display_name, notes, created_at) "
+                "VALUES (?, ?, ?, ?)",
+                (patient_id, patient_id, "", now_iso),
+            )
             existing = conn.execute(
-                "SELECT doc_id FROM documents WHERE document_hash = ?",
-                (doc_hash,),
+                "SELECT doc_id FROM documents WHERE patient_id = ? AND document_hash = ?",
+                (patient_id, doc_hash),
             ).fetchone()
 
             created = existing is None
-            effective_doc_id = existing["doc_id"] if existing else doc_id
+            if existing:
+                effective_doc_id = str(existing["doc_id"])
+            else:
+                # Evitar colisión de doc_id primario entre pacientes distintos
+                id_taken = conn.execute(
+                    "SELECT 1 FROM documents WHERE doc_id = ?", (doc_id,)
+                ).fetchone()
+                effective_doc_id = f"{patient_id}__{doc_id}" if id_taken else doc_id
 
             if created:
                 conn.execute(
                     """
                     INSERT INTO documents (
-                        doc_id, document_hash, filename, category, study_date,
+                        doc_id, patient_id, document_hash, filename, category, study_date,
                         provider_name, specialty, ordering_physician, study_title,
                         summary, key_findings_json, followups_json, raw_text, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         effective_doc_id,
+                        patient_id,
                         doc_hash,
                         filename,
                         record.category.value,
@@ -149,7 +266,7 @@ class ClinicalStore:
                         category = ?, study_date = ?, provider_name = ?, specialty = ?,
                         ordering_physician = ?, study_title = ?, summary = ?,
                         key_findings_json = ?, followups_json = ?
-                    WHERE doc_id = ?
+                    WHERE doc_id = ? AND patient_id = ?
                     """,
                     (
                         record.category.value,
@@ -162,6 +279,7 @@ class ClinicalStore:
                         json.dumps(record.key_findings, ensure_ascii=False),
                         json.dumps(record.recommended_followups, ensure_ascii=False),
                         effective_doc_id,
+                        patient_id,
                     ),
                 )
                 conn.execute("DELETE FROM lab_results WHERE doc_id = ?", (effective_doc_id,))
@@ -170,12 +288,13 @@ class ClinicalStore:
                 conn.execute(
                     """
                     INSERT INTO lab_results (
-                        doc_id, study_date, analyte_raw, analyte_canonical, value,
+                        patient_id, doc_id, study_date, analyte_raw, analyte_canonical, value,
                         value_text, unit, ref_min, ref_max, ref_text, flag,
                         source_quote, confidence
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
+                        patient_id,
                         effective_doc_id,
                         record.study_date,
                         item.analyte_raw,
@@ -192,7 +311,6 @@ class ClinicalStore:
                     ),
                 )
 
-            # Si el documento es un turno confirmado, registrarlo en la agenda automáticamente
             if (
                 record.category == DocumentCategory.TURNO_O_ADMINISTRATIVO
                 and record.appointment_datetime
@@ -208,19 +326,24 @@ class ClinicalStore:
                         notes=record.summary,
                         linked_doc_ids=[effective_doc_id],
                     ),
+                    patient_id=patient_id,
                 )
 
         return effective_doc_id, created
 
     def _upsert_appointment_conn(
-        self, conn: sqlite3.Connection, appt: AppointmentRecord
+        self,
+        conn: sqlite3.Connection,
+        appt: AppointmentRecord,
+        patient_id: str = DEFAULT_PATIENT_ID,
     ) -> str:
         existing = conn.execute(
             """
             SELECT appointment_id, linked_doc_ids_json FROM appointments
-            WHERE datetime_iso = ? AND specialty = ? AND COALESCE(physician, '') = COALESCE(?, '')
+            WHERE patient_id = ? AND datetime_iso = ? AND specialty = ?
+              AND COALESCE(physician, '') = COALESCE(?, '')
             """,
-            (appt.datetime_iso, appt.specialty, appt.physician),
+            (patient_id, appt.datetime_iso, appt.specialty, appt.physician),
         ).fetchone()
         if existing:
             linked = list(
@@ -248,12 +371,13 @@ class ClinicalStore:
         conn.execute(
             """
             INSERT INTO appointments (
-                appointment_id, datetime_iso, specialty, physician,
+                appointment_id, patient_id, datetime_iso, specialty, physician,
                 location, notes, linked_doc_ids_json, status
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 appt_id,
+                patient_id,
                 appt.datetime_iso,
                 appt.specialty,
                 appt.physician,
@@ -265,22 +389,26 @@ class ClinicalStore:
         )
         return appt_id
 
-    def add_appointment(self, appt: AppointmentRecord) -> str:
+    def add_appointment(
+        self, appt: AppointmentRecord, patient_id: str = DEFAULT_PATIENT_ID
+    ) -> str:
         with self._connect() as conn:
-            return self._upsert_appointment_conn(conn, appt)
+            return self._upsert_appointment_conn(conn, appt, patient_id=patient_id)
 
-    def link_document_to_appointment(self, appointment_id: str, doc_id: str) -> bool:
+    def link_document_to_appointment(
+        self, appointment_id: str, doc_id: str, patient_id: str = DEFAULT_PATIENT_ID
+    ) -> bool:
         with self._connect() as conn:
             row = conn.execute(
-                "SELECT linked_doc_ids_json FROM appointments WHERE appointment_id = ?",
-                (appointment_id,),
+                "SELECT linked_doc_ids_json FROM appointments WHERE appointment_id = ? AND patient_id = ?",
+                (appointment_id, patient_id),
             ).fetchone()
             if not row:
                 return False
             linked = list(dict.fromkeys(json.loads(row["linked_doc_ids_json"]) + [doc_id]))
             conn.execute(
-                "UPDATE appointments SET linked_doc_ids_json = ? WHERE appointment_id = ?",
-                (json.dumps(linked, ensure_ascii=False), appointment_id),
+                "UPDATE appointments SET linked_doc_ids_json = ? WHERE appointment_id = ? AND patient_id = ?",
+                (json.dumps(linked, ensure_ascii=False), appointment_id, patient_id),
             )
             return True
 
@@ -292,9 +420,10 @@ class ClinicalStore:
         date_from: str | None = None,
         date_to: str | None = None,
         limit: int = 50,
+        patient_id: str = DEFAULT_PATIENT_ID,
     ) -> list[dict[str, Any]]:
-        clauses: list[str] = []
-        params: list[Any] = []
+        clauses: list[str] = ["patient_id = ?"]
+        params: list[Any] = [patient_id]
         if category:
             clauses.append("category = ?")
             params.append(category)
@@ -311,9 +440,9 @@ class ClinicalStore:
             clauses.append("study_date <= ?")
             params.append(date_to)
 
-        where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        where_sql = f"WHERE {' AND '.join(clauses)}"
         query = f"""
-            SELECT doc_id, filename, category, study_date, provider_name, specialty,
+            SELECT doc_id, patient_id, filename, category, study_date, provider_name, specialty,
                    ordering_physician, study_title, summary, key_findings_json, followups_json
             FROM documents
             {where_sql}
@@ -331,7 +460,9 @@ class ClinicalStore:
             results.append(item)
         return results
 
-    def get_biomarker_series(self, analyte: str) -> list[dict[str, Any]]:
+    def get_biomarker_series(
+        self, analyte: str, patient_id: str = DEFAULT_PATIENT_ID
+    ) -> list[dict[str, Any]]:
         canonical = canonicalize_analyte(analyte)
         with self._connect() as conn:
             rows = conn.execute(
@@ -341,15 +472,17 @@ class ClinicalStore:
                        l.flag, l.source_quote, d.provider_name, d.specialty
                 FROM lab_results l
                 JOIN documents d ON d.doc_id = l.doc_id
-                WHERE LOWER(l.analyte_canonical) = LOWER(?)
+                WHERE l.patient_id = ? AND LOWER(l.analyte_canonical) = LOWER(?)
                 ORDER BY COALESCE(l.study_date, '') ASC
                 """,
-                (canonical,),
+                (patient_id, canonical),
             ).fetchall()
         return [dict(r) for r in rows]
 
-    def get_out_of_range(self, date_from: str | None = None) -> list[dict[str, Any]]:
-        params: list[Any] = []
+    def get_out_of_range(
+        self, date_from: str | None = None, patient_id: str = DEFAULT_PATIENT_ID
+    ) -> list[dict[str, Any]]:
+        params: list[Any] = [patient_id]
         date_clause = ""
         if date_from:
             date_clause = "AND l.study_date >= ?"
@@ -361,26 +494,28 @@ class ClinicalStore:
                        l.unit, l.ref_text, l.flag, l.source_quote, d.provider_name, d.specialty
                 FROM lab_results l
                 JOIN documents d ON d.doc_id = l.doc_id
-                WHERE l.flag IN ('alto', 'bajo') {date_clause}
+                WHERE l.patient_id = ? AND l.flag IN ('alto', 'bajo') {date_clause}
                 ORDER BY COALESCE(l.study_date, '') DESC
                 """,
                 params,
             ).fetchall()
         return [dict(r) for r in rows]
 
-    def list_appointments(self, status: str | None = None) -> list[dict[str, Any]]:
-        params: list[Any] = []
-        where_sql = ""
+    def list_appointments(
+        self, status: str | None = None, patient_id: str = DEFAULT_PATIENT_ID
+    ) -> list[dict[str, Any]]:
+        params: list[Any] = [patient_id]
+        status_clause = ""
         if status:
-            where_sql = "WHERE status = ?"
+            status_clause = "AND status = ?"
             params.append(status)
         with self._connect() as conn:
             rows = conn.execute(
                 f"""
-                SELECT appointment_id, datetime_iso, specialty, physician,
+                SELECT appointment_id, patient_id, datetime_iso, specialty, physician,
                        location, notes, linked_doc_ids_json, status
                 FROM appointments
-                {where_sql}
+                WHERE patient_id = ? {status_clause}
                 ORDER BY datetime_iso ASC
                 """,
                 params,
@@ -392,9 +527,11 @@ class ClinicalStore:
             out.append(item)
         return out
 
-    def export_appointments_ics(self, out_path: Path) -> Path:
-        """Exporta los turnos registrados a formato iCalendar (.ics) estándar."""
-        appointments = self.list_appointments()
+    def export_appointments_ics(
+        self, out_path: Path, patient_id: str = DEFAULT_PATIENT_ID
+    ) -> Path:
+        """Exporta los turnos del paciente activo a formato iCalendar (.ics) estándar."""
+        appointments = self.list_appointments(patient_id=patient_id)
         lines = [
             "BEGIN:VCALENDAR",
             "VERSION:2.0",

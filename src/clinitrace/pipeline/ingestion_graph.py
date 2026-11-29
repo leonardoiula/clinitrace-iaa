@@ -300,6 +300,8 @@ def build_ingestion_graph(
     store: ClinicalStore | None = None,
     use_cache: bool = True,
     checkpointer: Any = None,
+    patient_id: str = "default",
+    expected_patient_name: str | None = None,
 ):
     """Construye y compila el StateGraph de LangGraph para ingesta verificada + HITL."""
     chosen_provider = provider or settings.llm_provider
@@ -435,6 +437,16 @@ def build_ingestion_graph(
     def node_verify_and_normalize(state: IngestionState) -> dict[str, Any]:
         normalized = normalize_record_in_place(state["record"])
         ver = verify_clinical_record(normalized, state["raw_doc"].raw_text)
+        # Guardrail multi-paciente: avisar si el nombre extraído del PDF no coincide con el perfil activo
+        if expected_patient_name and normalized.patient_name:
+            exp_tokens = {t.lower() for t in re.findall(r"[A-Za-zÁÉÍÓÚáéíóú]{3,}", expected_patient_name)}
+            got_tokens = {t.lower() for t in re.findall(r"[A-Za-zÁÉÍÓÚáéíóú]{3,}", normalized.patient_name)}
+            if exp_tokens and got_tokens and not (exp_tokens & got_tokens):
+                reasons = list(ver.hitl_reasons) + [
+                    f"Posible cruce de paciente: el documento dice '{normalized.patient_name}' "
+                    f"pero el perfil activo es '{expected_patient_name}'."
+                ]
+                ver = ver.model_copy(update={"needs_hitl": True, "hitl_reasons": reasons})
         return {
             "record": normalized,
             "verification": ver,
@@ -526,6 +538,7 @@ def build_ingestion_graph(
             filename=state["raw_doc"].filename,
             raw_text=state["raw_doc"].raw_text,
             record=rec,
+            patient_id=patient_id,
         )
         return {
             "persisted_doc_id": doc_id,

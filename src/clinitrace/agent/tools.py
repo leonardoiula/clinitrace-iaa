@@ -63,9 +63,15 @@ class ManageAppointmentsInput(BaseModel):
     )
 
 
-def build_clinical_tools(store: ClinicalStore, ics_output_path: Path | None = None) -> list:
-    """Construye el catálogo de tools enlazadas a la base clínica SQLite."""
-    ics_path = ics_output_path or (PROJECT_ROOT / "data" / "runtime" / "turnos_clinitrace.ics")
+def build_clinical_tools(
+    store: ClinicalStore,
+    ics_output_path: Path | None = None,
+    patient_id: str = "default",
+) -> list:
+    """Construye el catálogo de tools enlazadas a la base clínica SQLite del paciente activo."""
+    ics_path = ics_output_path or (
+        PROJECT_ROOT / "data" / "runtime" / f"turnos_{patient_id}.ics"
+    )
 
     @tool("buscar_estudios", args_schema=SearchStudiesInput)
     def buscar_estudios(
@@ -75,13 +81,14 @@ def build_clinical_tools(store: ClinicalStore, ics_output_path: Path | None = No
         date_from: str | None = None,
         date_to: str | None = None,
     ) -> str:
-        """Busca estudios médicos, imágenes, consultas o turnos en la historia clínica local."""
+        """Busca estudios médicos, imágenes, consultas o turnos en la historia clínica del paciente activo."""
         docs = store.search_documents(
             category=category,
             specialty=specialty,
             physician=physician,
             date_from=date_from,
             date_to=date_to,
+            patient_id=patient_id,
         )
         if not docs:
             return json.dumps(
@@ -100,7 +107,7 @@ def build_clinical_tools(store: ClinicalStore, ics_output_path: Path | None = No
     @tool("evolucion_biomarcador", args_schema=BiomarkerInput)
     def evolucion_biomarcador(analyte: str) -> str:
         """Obtiene la serie cronológica normalizada de un biomarcador de laboratorio con deltas y citas."""
-        series = store.get_biomarker_series(analyte)
+        series = store.get_biomarker_series(analyte, patient_id=patient_id)
         if not series:
             return json.dumps(
                 {
@@ -134,7 +141,7 @@ def build_clinical_tools(store: ClinicalStore, ics_output_path: Path | None = No
     @tool("listar_fuera_de_rango", args_schema=OutOfRangeInput)
     def listar_fuera_de_rango(date_from: str | None = None) -> str:
         """Lista todos los resultados de laboratorio marcados como alto o bajo respecto a su referencia."""
-        rows = store.get_out_of_range(date_from=date_from)
+        rows = store.get_out_of_range(date_from=date_from, patient_id=patient_id)
         return json.dumps({"count": len(rows), "alerts": rows}, ensure_ascii=False)
 
     @tool("gestionar_turnos", args_schema=ManageAppointmentsInput)
@@ -150,7 +157,7 @@ def build_clinical_tools(store: ClinicalStore, ics_output_path: Path | None = No
     ) -> str:
         """Lista, agenda (idempotente), vincula estudios o exporta a .ics los turnos médicos."""
         if accion == "listar":
-            appts = store.list_appointments()
+            appts = store.list_appointments(patient_id=patient_id)
             return json.dumps({"count": len(appts), "appointments": appts}, ensure_ascii=False)
 
         if accion == "agendar":
@@ -168,7 +175,8 @@ def build_clinical_tools(store: ClinicalStore, ics_output_path: Path | None = No
                     physician=physician,
                     location=location,
                     notes=notes,
-                )
+                ),
+                patient_id=patient_id,
             )
             return json.dumps({"status": "ok", "appointment_id": appt_id}, ensure_ascii=False)
 
@@ -178,13 +186,13 @@ def build_clinical_tools(store: ClinicalStore, ics_output_path: Path | None = No
                     {"error": "Para 'vincular' se requieren 'appointment_id' y 'doc_id'."},
                     ensure_ascii=False,
                 )
-            ok = store.link_document_to_appointment(appointment_id, doc_id)
+            ok = store.link_document_to_appointment(appointment_id, doc_id, patient_id=patient_id)
             return json.dumps(
                 {"status": "ok" if ok else "not_found", "appointment_id": appointment_id, "doc_id": doc_id},
                 ensure_ascii=False,
             )
 
-        exported = store.export_appointments_ics(ics_path)
+        exported = store.export_appointments_ics(ics_path, patient_id=patient_id)
         return json.dumps({"status": "ok", "ics_path": str(exported)}, ensure_ascii=False)
 
     @tool("leer_skill_ficha_preconsulta")

@@ -67,3 +67,37 @@ def test_appointments_and_ics_export(tmp_path: Path) -> None:
     ics_text = ics_path.read_text(encoding="utf-8")
     assert "BEGIN:VCALENDAR" in ics_text
     assert "Turno Endocrinología - Dra. Carolina Gómez" in ics_text
+
+
+def test_multi_patient_isolation_and_distinct_lists(tmp_path: Path) -> None:
+    ds_dir = tmp_path / "ds"
+    generate_and_save_dataset(output_dir=ds_dir, seed=42, render_pdfs=False)
+    dev_docs = load_split(ds_dir, "dev")
+    lab_docs = [d for d in dev_docs if d.expected.category == DocumentCategory.LABORATORIO]
+
+    store = ClinicalStore(tmp_path / "multi.db")
+    store.upsert_patient("paciente_a", "Paciente A")
+    store.upsert_patient("paciente_b", "Paciente B")
+
+    store.upsert_document(
+        lab_docs[0].doc_id,
+        lab_docs[0].raw_document.filename,
+        lab_docs[0].raw_document.raw_text,
+        lab_docs[0].expected,
+        patient_id="paciente_a",
+    )
+    store.upsert_document(
+        lab_docs[1].doc_id,
+        lab_docs[1].raw_document.filename,
+        lab_docs[1].raw_document.raw_text,
+        lab_docs[1].expected,
+        patient_id="paciente_b",
+    )
+
+    assert len(store.search_documents(patient_id="paciente_a")) == 1
+    assert len(store.search_documents(patient_id="paciente_b")) == 1
+    assert store.search_documents(patient_id="paciente_a")[0]["doc_id"] != (
+        store.search_documents(patient_id="paciente_b")[0]["doc_id"]
+    )
+    assert len(store.list_distinct_analytes(patient_id="paciente_a")) >= 1
+    assert len(store.list_patients()) >= 3  # default + A + B
