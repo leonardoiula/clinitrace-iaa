@@ -21,12 +21,13 @@ Construir un resumen clínico longitudinal, conciso y verificable para entregar 
 3. Llamar a `buscar_estudios` para listar los últimos informes de imágenes (`imagen_o_estudio`) y consultas previas (`consulta_medica`).
 
 ### Paso 3: Redactar la Ficha Pre-Consulta estructurada
-Organizar en exactamente 5 secciones:
+Organizar en exactamente 6 secciones:
 1. **Encabezado del turno:** fecha, especialidad, médico (si consta) y período cubierto.
-2. **Resumen de Valores Fuera de Rango:** tabla con `Fecha | Estudio | Biomarcador | Valor | Rango Ref. | Documento fuente`.
+2. **Resumen de Valores Fuera de Rango:** tabla con `Fecha | Estudio | Biomarcador | Valor | Rango Ref. | Documento fuente (doc_id)`.
 3. **Evolución Longitudinal de Biomarcadores Clave:** tabla o viñetas cronológicas mostrando cambio respecto al control anterior (con unidades explícitas).
-4. **Últimos Informes de Imágenes y Consultas:** síntesis factual basada únicamente en `key_findings` almacenados, citando fecha y centro.
+4. **Últimos Informes de Imágenes y Consultas (palabras médicas trazables):** síntesis factual basada en `key_findings` almacenados; si un informe requiere precisión textual, invocar `obtener_documento_original(doc_id)` para citar brevemente las palabras literales del profesional entre comillas.
 5. **Estudios Pendientes y Preguntas Sugeridas para el Médico:** estudios ordenados sin resultado cargado y dudas concretas para plantear en la consulta.
+6. **Índice de Documentos y Archivos Originales:** tabla o lista con `doc_id | Fecha | Título | Archivo original (filename / source_path)` para que el paciente o el médico puedan abrir el estudio fuente al instante.
 
 ## Criterios de Verificación por Paso (Obligatorios antes de entregar)
 - [ ] **Verificación de Grounding:** Cada número, unidad y fecha en la ficha coincide exactamente con una salida real de las tools ejecutadas en esta corrida.

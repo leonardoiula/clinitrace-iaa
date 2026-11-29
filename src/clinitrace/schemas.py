@@ -37,6 +37,7 @@ class RawDocument(BaseModel):
     source_channel: Literal["pdf", "email_text", "manual", "gmail"] = "pdf"
     received_date: str | None = None
     sender: str | None = None
+    source_path: str | None = None
 
 
 class LabResultItem(BaseModel):

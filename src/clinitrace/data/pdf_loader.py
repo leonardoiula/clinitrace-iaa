@@ -52,4 +52,5 @@ def load_raw_document(file_path: Path, doc_id: str | None = None) -> RawDocument
         filename=path.name,
         raw_text=raw_text,
         source_channel=channel,  # type: ignore[arg-type]
+        source_path=str(path.resolve()),
     )

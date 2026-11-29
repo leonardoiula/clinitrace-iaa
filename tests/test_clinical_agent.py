@@ -30,8 +30,15 @@ def test_clinical_tools_and_skill_loading(tmp_path: Path) -> None:
         "evolucion_biomarcador",
         "listar_fuera_de_rango",
         "gestionar_turnos",
+        "obtener_documento_original",
         "leer_skill_ficha_preconsulta",
     }
+
+    # Recuperación literal del documento original por doc_id
+    first_clinical = next(d for d in dev_docs if d.expected.is_relevant_clinical)
+    orig = json.loads(tools["obtener_documento_original"].invoke({"doc_id": first_clinical.doc_id}))
+    assert orig["doc_id"] == first_clinical.doc_id
+    assert orig["raw_text"] == first_clinical.raw_document.raw_text
 
     # Skill se carga bajo demanda y contiene las secciones clave
     skill_text = tools["leer_skill_ficha_preconsulta"].invoke({})

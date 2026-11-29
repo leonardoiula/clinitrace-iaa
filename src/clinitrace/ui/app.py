@@ -9,7 +9,9 @@ Tabs:
 
 from __future__ import annotations
 
+import re
 import uuid
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -141,25 +143,39 @@ with tab_ingest:
 
     raw_text = ""
     filename = "documento_manual.txt"
+    saved_source_path: str | None = None
+    uploaded_bytes: bytes | None = None
     if uploaded is not None:
         filename = uploaded.name
+        uploaded_bytes = uploaded.getvalue()
         if uploaded.name.lower().endswith(".pdf"):
             tmp_pdf = PROJECT_ROOT / "data" / "runtime" / f"_tmp_{uploaded.name}"
             tmp_pdf.parent.mkdir(parents=True, exist_ok=True)
-            tmp_pdf.write_bytes(uploaded.getvalue())
+            tmp_pdf.write_bytes(uploaded_bytes)
             raw_text = extract_text_from_pdf(tmp_pdf)
         else:
-            raw_text = uploaded.getvalue().decode("utf-8", errors="replace")
+            raw_text = uploaded_bytes.decode("utf-8", errors="replace")
     elif pasted_text.strip():
         raw_text = pasted_text.strip()
 
     if st.button("Procesar con Grafo Agéntico", type="primary", disabled=not raw_text):
+        new_doc_id = f"doc_{uuid.uuid4().hex[:8]}"
+        vault_dir = PROJECT_ROOT / "data" / "runtime" / "vault" / active_patient_id
+        vault_dir.mkdir(parents=True, exist_ok=True)
+        vault_file = vault_dir / f"{new_doc_id}_{filename}"
+        if uploaded_bytes is not None:
+            vault_file.write_bytes(uploaded_bytes)
+        else:
+            vault_file.write_text(raw_text, encoding="utf-8")
+        saved_source_path = str(vault_file.resolve())
+
         thread_id = f"ui_{active_patient_id}_{uuid.uuid4().hex[:8]}"
         raw_doc = RawDocument(
-            doc_id=f"doc_{uuid.uuid4().hex[:8]}",
+            doc_id=new_doc_id,
             filename=filename,
             raw_text=raw_text,
             source_channel="pdf" if filename.lower().endswith(".pdf") else "email_text",
+            source_path=saved_source_path,
         )
         graph = build_ingestion_graph(
             settings=settings,
@@ -292,6 +308,55 @@ with tab_history:
             else:
                 st.caption("Sin valores fuera de rango registrados.")
 
+        st.divider()
+        st.markdown("#### Visor de Documento Original (texto médico literal y archivo fuente)")
+        doc_options = {
+            d["doc_id"]: (
+                f"{d['study_date'] or 'S/F'} | {d['category']} | "
+                f"{d['study_title'] or d['filename']} ({d['doc_id']})"
+            )
+            for d in filtered_docs
+        }
+        selected_doc_id = st.selectbox(
+            "Seleccioná un estudio para inspeccionar su texto original íntegro",
+            options=list(doc_options.keys()),
+            format_func=lambda did: doc_options[did],
+            key=f"viewer_doc_{active_patient_id}",
+        )
+        if selected_doc_id:
+            detail = store.get_document_detail(selected_doc_id, patient_id=active_patient_id)
+            if detail:
+                c_meta, c_dl = st.columns([3, 1])
+                c_meta.caption(
+                    f"**Archivo:** `{detail['filename']}` · "
+                    f"**Ruta original:** `{detail.get('source_path') or 'Guardado en SQLite (texto sintético/manual)'}`"
+                )
+                src_p = Path(detail["source_path"]) if detail.get("source_path") else None
+                if src_p and src_p.exists():
+                    c_dl.download_button(
+                        "Descargar archivo original",
+                        data=src_p.read_bytes(),
+                        file_name=detail["filename"],
+                        key=f"dl_orig_{selected_doc_id}",
+                    )
+                else:
+                    c_dl.download_button(
+                        "Descargar texto original (.txt)",
+                        data=detail["raw_text"].encode("utf-8"),
+                        file_name=f"{detail['doc_id']}.txt",
+                        mime="text/plain",
+                        key=f"dl_txt_{selected_doc_id}",
+                    )
+                if detail["key_findings"]:
+                    st.markdown("**Hallazgos extraídos:** " + " · ".join(detail["key_findings"]))
+                st.text_area(
+                    "Texto médico original íntegro (tal como figuraba en el estudio)",
+                    value=detail["raw_text"],
+                    height=240,
+                    disabled=True,
+                    key=f"raw_view_{selected_doc_id}",
+                )
+
 with tab_calendar:
     st.subheader(f"Agenda de Turnos Médicos — {active_patient['display_name']}")
     if patient_appts:
@@ -393,9 +458,36 @@ with tab_chat:
 
     st.divider()
     chat_history = st.session_state.chat_messages_by_patient.setdefault(active_patient_id, [])
-    for msg in chat_history:
+    valid_doc_ids = {d["doc_id"] for d in patient_docs}
+    for msg_idx, msg in enumerate(chat_history):
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
+            if msg["role"] == "assistant":
+                cited_ids = [
+                    did
+                    for did in dict.fromkeys(re.findall(r"\b[a-z]+_[a-z0-9_]+\b", msg["content"]))
+                    if did in valid_doc_ids
+                ]
+                if cited_ids:
+                    with st.expander(f"Documentos originales citados ({len(cited_ids)})"):
+                        for cid in cited_ids:
+                            det = store.get_document_detail(cid, patient_id=active_patient_id)
+                            if not det:
+                                continue
+                            st.markdown(
+                                f"**`{cid}`** — {det['study_date'] or 'S/F'} · {det['study_title'] or det['filename']} "
+                                f"(`{det.get('source_path') or det['filename']}`)"
+                            )
+                            st.code(det["raw_text"][:1500], language=None)
+                            sp = Path(det["source_path"]) if det.get("source_path") else None
+                            dl_bytes = sp.read_bytes() if (sp and sp.exists()) else det["raw_text"].encode("utf-8")
+                            dl_name = det["filename"] if (sp and sp.exists()) else f"{cid}.txt"
+                            st.download_button(
+                                f"Descargar {dl_name}",
+                                data=dl_bytes,
+                                file_name=dl_name,
+                                key=f"chat_dl_{msg_idx}_{cid}",
+                            )
 
     user_input = (
         st.chat_input(f"Preguntá sobre el historial de {active_patient['display_name']}...")

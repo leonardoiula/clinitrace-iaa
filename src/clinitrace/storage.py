@@ -71,6 +71,7 @@ class ClinicalStore:
                     key_findings_json TEXT NOT NULL,
                     followups_json TEXT NOT NULL,
                     raw_text TEXT NOT NULL,
+                    source_path TEXT,
                     created_at TEXT NOT NULL,
                     UNIQUE(patient_id, document_hash)
                 );
@@ -110,6 +111,7 @@ class ClinicalStore:
             )
             # Migración automática idempotente para bases SQLite creadas antes de soporte multi-paciente
             self._ensure_column(conn, "documents", "patient_id", "TEXT NOT NULL DEFAULT 'default'")
+            self._ensure_column(conn, "documents", "source_path", "TEXT")
             self._ensure_column(conn, "lab_results", "patient_id", "TEXT NOT NULL DEFAULT 'default'")
             self._ensure_column(conn, "appointments", "patient_id", "TEXT NOT NULL DEFAULT 'default'")
 
@@ -206,6 +208,7 @@ class ClinicalStore:
         raw_text: str,
         record: ClinicalDocumentRecord,
         patient_id: str = DEFAULT_PATIENT_ID,
+        source_path: str | None = None,
     ) -> tuple[str, bool]:
         """Persiste un documento clínico de forma idempotente por (patient_id, document_hash)."""
         doc_hash = compute_document_hash(raw_text)
@@ -238,8 +241,8 @@ class ClinicalStore:
                     INSERT INTO documents (
                         doc_id, patient_id, document_hash, filename, category, study_date,
                         provider_name, specialty, ordering_physician, study_title,
-                        summary, key_findings_json, followups_json, raw_text, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        summary, key_findings_json, followups_json, raw_text, source_path, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         effective_doc_id,
@@ -256,6 +259,7 @@ class ClinicalStore:
                         json.dumps(record.key_findings, ensure_ascii=False),
                         json.dumps(record.recommended_followups, ensure_ascii=False),
                         raw_text,
+                        source_path,
                         now_iso,
                     ),
                 )
@@ -265,7 +269,8 @@ class ClinicalStore:
                     UPDATE documents SET
                         category = ?, study_date = ?, provider_name = ?, specialty = ?,
                         ordering_physician = ?, study_title = ?, summary = ?,
-                        key_findings_json = ?, followups_json = ?
+                        key_findings_json = ?, followups_json = ?,
+                        source_path = COALESCE(?, source_path)
                     WHERE doc_id = ? AND patient_id = ?
                     """,
                     (
@@ -278,6 +283,7 @@ class ClinicalStore:
                         record.summary,
                         json.dumps(record.key_findings, ensure_ascii=False),
                         json.dumps(record.recommended_followups, ensure_ascii=False),
+                        source_path,
                         effective_doc_id,
                         patient_id,
                     ),
@@ -442,8 +448,8 @@ class ClinicalStore:
 
         where_sql = f"WHERE {' AND '.join(clauses)}"
         query = f"""
-            SELECT doc_id, patient_id, filename, category, study_date, provider_name, specialty,
-                   ordering_physician, study_title, summary, key_findings_json, followups_json
+            SELECT doc_id, patient_id, filename, source_path, category, study_date, provider_name,
+                   specialty, ordering_physician, study_title, summary, key_findings_json, followups_json
             FROM documents
             {where_sql}
             ORDER BY COALESCE(study_date, '') DESC, created_at DESC
@@ -459,6 +465,39 @@ class ClinicalStore:
             item["recommended_followups"] = json.loads(item.pop("followups_json"))
             results.append(item)
         return results
+
+    def get_document_detail(
+        self, doc_id: str, patient_id: str = DEFAULT_PATIENT_ID
+    ) -> dict[str, Any] | None:
+        """Devuelve un estudio completo incluyendo el texto médico original íntegro y su archivo fuente."""
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT doc_id, patient_id, filename, source_path, category, study_date,
+                       provider_name, specialty, ordering_physician, study_title, summary,
+                       key_findings_json, followups_json, raw_text, created_at
+                FROM documents
+                WHERE doc_id = ? AND patient_id = ?
+                """,
+                (doc_id, patient_id),
+            ).fetchone()
+            if not row:
+                return None
+            labs = conn.execute(
+                """
+                SELECT analyte_raw, analyte_canonical, value, value_text, unit,
+                       ref_text, flag, source_quote
+                FROM lab_results
+                WHERE doc_id = ? AND patient_id = ?
+                ORDER BY id ASC
+                """,
+                (doc_id, patient_id),
+            ).fetchall()
+        item = dict(row)
+        item["key_findings"] = json.loads(item.pop("key_findings_json"))
+        item["recommended_followups"] = json.loads(item.pop("followups_json"))
+        item["lab_results"] = [dict(x) for x in labs]
+        return item
 
     def get_biomarker_series(
         self, analyte: str, patient_id: str = DEFAULT_PATIENT_ID

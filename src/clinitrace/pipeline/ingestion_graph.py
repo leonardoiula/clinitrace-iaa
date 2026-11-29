@@ -539,6 +539,7 @@ def build_ingestion_graph(
             raw_text=state["raw_doc"].raw_text,
             record=rec,
             patient_id=patient_id,
+            source_path=state["raw_doc"].source_path,
         )
         return {
             "persisted_doc_id": doc_id,

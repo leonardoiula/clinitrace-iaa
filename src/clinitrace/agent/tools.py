@@ -42,6 +42,13 @@ class OutOfRangeInput(BaseModel):
     )
 
 
+class DocumentDetailInput(BaseModel):
+    doc_id: str = Field(
+        ...,
+        description="ID exacto del documento clínico (ej. dev_img_017) para recuperar su texto médico literal y ruta de archivo original.",
+    )
+
+
 class ManageAppointmentsInput(BaseModel):
     accion: Literal["listar", "agendar", "vincular", "exportar_ics"] = Field(
         ..., description="Acción a ejecutar sobre la agenda médica."
@@ -195,6 +202,20 @@ def build_clinical_tools(
         exported = store.export_appointments_ics(ics_path, patient_id=patient_id)
         return json.dumps({"status": "ok", "ics_path": str(exported)}, ensure_ascii=False)
 
+    @tool("obtener_documento_original", args_schema=DocumentDetailInput)
+    def obtener_documento_original(doc_id: str) -> str:
+        """Recupera el texto médico original íntegro (palabras exactas del profesional/informe) y la ruta del archivo fuente."""
+        detail = store.get_document_detail(doc_id=doc_id, patient_id=patient_id)
+        if not detail:
+            return json.dumps(
+                {
+                    "error": f"No se encontró el documento '{doc_id}' para el paciente activo.",
+                    "hint": "Usá buscar_estudios() primero para obtener los doc_id válidos.",
+                },
+                ensure_ascii=False,
+            )
+        return json.dumps(detail, ensure_ascii=False)
+
     @tool("leer_skill_ficha_preconsulta")
     def leer_skill_ficha_preconsulta() -> str:
         """Carga el procedimiento oficial del Skill 'ficha-preconsulta' cuando el usuario pide un resumen para llevar al médico."""
@@ -208,5 +229,6 @@ def build_clinical_tools(
         evolucion_biomarcador,
         listar_fuera_de_rango,
         gestionar_turnos,
+        obtener_documento_original,
         leer_skill_ficha_preconsulta,
     ]
