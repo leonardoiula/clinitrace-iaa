@@ -20,23 +20,38 @@ copy .env.example .env   # Agregar GOOGLE_API_KEY o configurar Ollama local
 # 3. Generar dataset sintético reproducible (dev / test)
 python -m clinitrace generate-dataset --seed 42
 
-# 4. Correr tests y linter
+# 4. Correr tests, linter y verificación reproducible
 pytest -q
-ruff check src tests
+ruff check src tests scripts
+bash scripts/run_checks.sh   # Linux/macOS
 
 # 5. Evaluar Baseline vs Agente (con MLflow Tracing)
 python -m clinitrace eval --split dev --mode baseline --provider google_genai
-python -m clinitrace eval --split dev --mode agent --provider google_genai
-python -m clinitrace eval --split dev --mode agent --provider ollama
+python -m clinitrace eval --split test --mode agent --provider google_genai --hitl simulated
+python -m clinitrace eval --split test --mode agent --provider ollama --hitl off
 
 # 6. Ingestar un estudio o consultar el Agente Longitudinal por CLI
 python -m clinitrace ingest ruta/al/estudio.pdf --provider ollama
 python -m clinitrace ask "Preparame una ficha pre-consulta para Endocrinología"
 
-# 7. Levantar la interfaz liviana Streamlit y/o MLflow UI
+# 7. Levantar la interfaz liviana Streamlit (multi-paciente, calendario y carpeta) y MLflow UI
 streamlit run src/clinitrace/ui/app.py
 mlflow ui --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000
 ```
+
+## Resumen de Resultados Experimentales (MLflow Tracing)
+
+### Split Congelado `test` (40 docs sintéticos v2 · 0% alucinación numérica)
+
+| Configuración / Motor | Resueltos | Weighted Score | Fechas | Metadata | Latencia p50 | Costo / resuelto | Privacidad |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Baseline zero-shot** (`gemini-3.1-flash-lite`) | `85.0%` (34/40) | `0.9437` | `77.5%` | `0.9500` | `3.54 s` | `\$0.000222` | API externa |
+| **Agente LangGraph** (`gemini-3.1-flash-lite`) | **`95.0%`** (38/40) | **`0.9845`** | **`100.0%`** | `0.9667` | `6.75 s` | `\$0.000286` | API externa |
+| **Agente + HITL** (`gemini-3.1-flash-lite`) | **`95.0%`** (38/40) | **`0.9895`** | **`100.0%`** | **`100.0%`** | `0.02 s*` | `\$0.000360` | API externa |
+| **Agente Local** (`ollama / qwen2.5:7b` RX 580) | **`94.9%`** (37/39) | **`0.9570`** | **`100.0%`** | `0.8376` | `18.96 s` | **`\$0.000000`** | **100% local** |
+
+- **Validación Externa Out-of-Distribution (`bigbio/meddocan`, 15 casos clínicos reales en español):** Agente v3 extrajo **`88` analitos reales (+29,4% vs `68` baseline)**, acertó **`100%` hospital/médico** vs anotaciones humanas BSC y **eliminó las 5 alucinaciones numéricas del baseline (`7.35% → 0.0%`)** mediante 2 autocorrecciones del loop verificador.
+- **Agente Longitudinal ReAct (Flujo 2, 2 años de historial · 63 estudios):** **`5/5` escenarios OK** (evolución por sinónimos, alertas 2026, activación *on-demand* de Skill `ficha-preconsulta`, agenda `.ics` y guardrail adversarial con `0` violaciones).
 
 ## Artefactos de Ingeniería Agéntica y Documentación
 
