@@ -63,9 +63,9 @@ flowchart TD
     DB --> AGENT["Flujo 2: Agente Longitudinal ReAct<br/>5 Tools + Skill ficha-preconsulta + Guardrail clínico"]
 ```
 - **Áreas de profundización sustantivas:**
-  1. **Orquestación en LangGraph + HITL (`interrupt`) + Tools e idempotencia** (+ Skill curada `.agents/skills/ficha-preconsulta/SKILL.md` cargada *on-demand*).
-  2. **Evaluación Software 3.0 (Benchmark propio + Generador evaluado) + Observabilidad y Guardrails (MLflow Tracing)**.
-  3. **Inferencia Local (`Ollama qwen2.5:7b`) vs API (`gemini-3.1-flash-lite`)**.
+  1. **Orquestación en LangGraph + HITL (`interrupt`) + 6 Tools e idempotencia multi-paciente (`patient_id`)** (+ Skill curada `.agents/skills/ficha-preconsulta/SKILL.md` cargada *on-demand* y vault local de archivos originales con `obtener_documento_original`).
+  2. **Evaluación Software 3.0 (Benchmark sintético `test` + OOD real `MEDDOCAN` + Longitudinal ReAct 5/5) + Observabilidad y Guardrails (MLflow Tracing)**.
+  3. **Inferencia Local (`Ollama qwen2.5:7b` RX 580) vs API (`gemini-3.1-flash-lite`)**.
 
 ---
 
@@ -101,10 +101,11 @@ flowchart TD
 ---
 
 ## Slide 9 — Demo en Vivo & Próximos Pasos (1.5 min)
-- **Demo (Streamlit / CLI + MLflow UI):**
-  1. Subir un estudio con metadata faltante -> ver pausa `interrupt()` -> responder en lenguaje natural -> persistencia SQLite idempotente.
-  2. Ver evolución longitudinal de `TSH`, alertas con `source_quote` y descarga `.ics`.
-  3. Pedir **Ficha Pre-Consulta** (activación *on-demand* de `SKILL.md`) + probar guardrail clínico con *"¿qué dosis tomo?"*.
+- **Demo (Streamlit multi-paciente / CLI + MLflow UI):**
+  1. Selector de **Paciente activo** (aislamiento estricto `patient_id`) + subir estudio con metadata faltante o de otro paciente -> pausa `interrupt()` -> respuesta en lenguaje natural -> archivo guardado en vault + SQLite idempotente.
+  2. **Historia Clínica & Tendencias (dinámica):** clic directo en cualquier fila de la tabla para abrir lado a lado los **analitos estructurados** y el **texto médico original íntegro** con descarga del archivo + curva de biomarcadores y descarga `.ics`.
+  3. **Ficha Pre-Consulta (Skill *on-demand*):** elegir especialidad desde la DB (o General / otra) -> invoca 5+ tools (validado **5/5 OK** en benchmark longitudinal MLflow), incluye índice de archivos originales citados con descarga directa, y prueba guardrail clínico con *"¿qué dosis tomo?"*.
+  4. **MLflow UI (`localhost:5000`):** inspeccionar corridas `test`, `ood_meddocan` (0% alucinaciones vs 7.35% baseline) y `longitudinal_agent` (5/5 OK).
 - **Qué haríamos distinto / Próximos pasos:**
   1. Paralelizar la extracción página por página en PDFs largos usando **`Send` (map-reduce)** en LangGraph.
   2. Sumar **OCR multimodal / VLM local** para fotos de órdenes médicas manuscritas o estudios escaneados como imagen.

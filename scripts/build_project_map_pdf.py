@@ -56,6 +56,11 @@ SECTIONS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
         "Material principal para entender el relato completo y preparar los 15 minutos + preguntas.",
         [
             (
+                "INFORME_TECNICO_CLINITRACE.md",
+                "docs/INFORME_TECNICO_CLINITRACE.md",
+                "Informe técnico integral de lectura: visión, construcción paso a paso del agente y los 3 benchmarks.",
+            ),
+            (
                 "Presentacion_TP_IAA_CliniTrace.pptx",
                 "docs/Presentacion_TP_IAA_CliniTrace.pptx",
                 "PowerPoint final de 10 slides con arquitectura visual y 2 gráficos reales de test.",

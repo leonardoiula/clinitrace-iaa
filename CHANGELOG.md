@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes del proyecto se registran aquí.
 
+## [0.5.0] - 2026-11-29
+### Added
+- **Informe Técnico Integral** (`docs/INFORME_TECNICO_CLINITRACE.md`) explicando el proyecto, la construcción del agente y los 3 benchmarks (`test` sintético, MEDDOCAN OOD y Longitudinal ReAct).
+- **Soporte multi-paciente estricto (`patient_id`)** en SQLite, tools y Streamlit, con perfil activo visible, test de aislamiento (`15/15` tests) y guardrail HITL de cruce de paciente.
+- **Trazabilidad total al archivo original:** vault persistente (`data/runtime/vault/<patient_id>/`), `source_path` en SQLite, 6ta tool `obtener_documento_original(doc_id)`, Skill `ficha-preconsulta` de 6 secciones y visor lado a lado en Streamlit (clic directo en tabla + documentos citados en chat).
+
 ## [0.4.0] - 2026-11-29
 ### Added
 - Evaluación externa Out-of-Distribution (`scripts/eval_meddocan_ood.py`) sobre 15 casos clínicos reales en español (`bigbio/meddocan`, BSC/SciELO) trazada en MLflow.

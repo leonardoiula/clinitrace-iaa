@@ -22,7 +22,8 @@
 - [x] **Validación Longitudinal End-to-End (Flujo 2 · 63 estudios 2025–2026 · MLflow):** **5/5 escenarios OK** (`evolucion_biomarcador` por sinónimo, alertas 2026, activación *on-demand* de Skill `ficha-preconsulta` con 5 tools, agenda `.ics` y guardrail adversarial con `0` violaciones).
 - [x] **Validación Real Local (Gmail → `data/private/`, gitignored):** `estudio_patologia.pdf` (3 págs) procesado 100% offline con Ollama (`grounding=100%`, HITL disparado correctamente).
 - [x] **Entregables de Defensa:** `docs/Presentacion_TP_IAA_CliniTrace.pptx` (10 slides + 2 gráficos), `docs/resultados_experimentos.md`, `docs/antecedentes.md`, `docs/presentacion_iaa_clinitrace.md` y `docs/guia_defensa_oral.md` (12 Q&A).
-- [x] **Calidad de Código:** `14/14` tests `pytest` en verde, `ruff check src tests scripts` limpio, **0 archivos privados** en Git.
+- [x] **Multi-paciente y Trazabilidad de Archivos Originales (`v0.5.0`):** aislamiento estricto por `patient_id`, alerta HITL de cruce de paciente, vault local (`data/runtime/vault/`), 6ta tool `obtener_documento_original`, controles dinámicos en Streamlit (tabla interactiva + visor lado a lado) e **Informe Técnico Integral** (`docs/INFORME_TECNICO_CLINITRACE.md`).
+- [x] **Calidad de Código:** `15/15` tests `pytest` en verde, `ruff check src tests scripts` limpio, **0 archivos privados** en Git.
 
 ---
 

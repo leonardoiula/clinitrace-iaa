@@ -38,8 +38,10 @@ streamlit run src/clinitrace/ui/app.py
 mlflow ui --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000
 ```
 
-## Artefactos de Ingeniería Agéntica
+## Artefactos de Ingeniería Agéntica y Documentación
 
+- **Informe Técnico Integral (lectura completa del proyecto, agente y benchmarks):** [docs/INFORME_TECNICO_CLINITRACE.md](docs/INFORME_TECNICO_CLINITRACE.md)
+- **Mapa navegable en PDF (links locales y GitHub):** [docs/Mapa_Proyecto_CliniTrace.pdf](docs/Mapa_Proyecto_CliniTrace.pdf)
 - Especificación del sistema e hipótesis: [SPEC.md](SPEC.md)
 - Reporte experimental (`test` congelado · Local vs API): [docs/resultados_experimentos.md](docs/resultados_experimentos.md)
 - Presentación PowerPoint final (10 slides + gráficos): [docs/Presentacion_TP_IAA_CliniTrace.pptx](docs/Presentacion_TP_IAA_CliniTrace.pptx)
