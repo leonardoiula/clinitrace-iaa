@@ -138,7 +138,19 @@ En los **exactamente 2 casos donde el Baseline alucinó** (`S0210-48062004000400
 
 ---
 
-### 3.3 Benchmark 3 — Agente Longitudinal ReAct (Flujo 2 · 2 años de historial)
+### 3.3 Benchmark 3 — Validación Externa Longitudinal Bilingüe (MITRE Synthea · 10 años · LOINC/UCUM)
+
+Convertimos **18 encuentros reales (2017–2026, 144 mediciones LOINC con Ground Truth exacto)** del paciente crónico **José Luis Barreto** de **MITRE Synthea** (`scripts/eval_synthea_longitudinal.py`) para evaluar generalización multi-año e interoperabilidad internacional:
+
+- **Error Analysis (`v0` → `v1`):** `v0_before_loinc` detectó que `normalization.py` no mapeaba alias LOINC en inglés (`Glomerular filtration rate` → `eGFR`, `Urea nitrogen` → `Urea`, `Chloride` → `Cloro`), unidades UCUM (`10*3/uL`, `mL/min/{1.73_m2}`) ni el prefijo Unicode `µ` tras NFKD. Tras expandir `normalization.py` y cubrirlo con 22 tests unitarios (`tests/test_normalization.py`):
+  - **Lab F1:** `0.677 / 0.823` → **`1.000 / 1.000`** (`144/144` analitos LOINC normalizados al 100%).
+  - **UCUM Unit Match:** `99.0%` → **`100.0%`**; **Alucinaciones numéricas:** **`0.00%`**.
+  - **Resolved Rate:** Baseline `22.2% → 88.9%` (+66.7 pp); Agente `44.4% → 77.8%` (+33.4 pp; las 4 notas `CONSULTA_MEDICA` restantes penalizadas únicamente por el evaluador léxico al traducir términos SNOMED del inglés al español en `summary`).
+  - El historial completo quedó cargado como **segundo perfil multi-paciente** (`synthea_barreto`) en `data/runtime/clinitrace.db` para demostración en vivo en Streamlit.
+
+---
+
+### 3.4 Benchmark 4 — Agente Longitudinal ReAct (Flujo 2 · 2 años de historial)
 
 Sobre los **63 estudios clínicos válidos** (2025–2026; `12` mediciones de TSH, `60` alertas, `9` turnos) trazados en MLflow:
 

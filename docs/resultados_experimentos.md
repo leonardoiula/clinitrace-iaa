@@ -70,7 +70,28 @@ Para descartar cualquier sesgo de plantillas sintéticas propias, evaluamos el s
 
 ---
 
-## 5. Validación End-to-End del Flujo 2 (Agente Longitudinal ReAct · 2 años de historial)
+## 5. Evaluación Externa Longitudinal Bilingüe (MITRE Synthea FHIR/LOINC · 2017–2026)
+
+Para evaluar generalización **multi-año (10 años)** con terminología clínica internacional **LOINC/UCUM en inglés**, convertimos **18 encuentros longitudinales** (12 paneles de laboratorio + 6 notas de consulta con resultados embebidos; **144 mediciones reales con Ground Truth exacto**) del paciente crónico **José Luis Barreto** (`5023649c-...`, hiperlipidemia, prediabetes, anemia, hipertensión, enfermedad renal crónica) del dataset público **MITRE Synthea** (`scripts/eval_synthea_longitudinal.py`), trazados en MLflow (`synthea_v0_before_loinc_*` vs `synthea_v1_after_loinc_*`):
+
+**Iteración guiada por Error Analysis (`v0` → `v1`):**
+- La corrida inicial `v0_before_loinc` expuso un punto ciego determinista en `normalization.py`: el normalizador solo conocía sinónimos locales en español y fallaba al unificar `Glomerular filtration rate (MDRD)` (`eGFR`), `Urea nitrogen` (`Urea`), `Chloride` (`Cloro`) y unidades UCUM (`10*3/uL`, `mL/min/{1.73_m2}`), además de un bug Unicode en `canonicalize_unit()` con el prefijo micro (`µ` → `μ` en NFKD).
+- Tras expandir `ANALYTE_SYNONYMS` y `UNIT_SYNONYMS` con alias bilingües LOINC/UCUM y agregar `tests/test_normalization.py` (22 casos nuevos), re-evaluamos en condiciones controladas (mismas respuestas cacheadas, costo adicional `\$0.00`):
+
+| Corrida MITRE Synthea (`n=18`, `144` labs LOINC, `gemini-3.1-flash-lite`) | Resolved | Weighted Score | Lab F1 | Canon Match | Unit Match | Alucinación num. |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `v0` Baseline (antes de LOINC/UCUM) | `22.2%` | `0.8241` | `0.6771` | `67.4%` | `99.0%` | `0.00%` |
+| `v0` Agente LangGraph (antes de LOINC/UCUM) | `44.4%` | `0.8271` | `0.8229` | `77.1%` | `99.1%` | `0.00%` |
+| **`v1` Baseline (tras upgrade LOINC/UCUM)** | **`88.9%`** | **`0.9215`** | **`1.0000`** | **`100.0%`** | **`100.0%`** | **`0.00%`** |
+| **`v1` Agente LangGraph (tras upgrade LOINC/UCUM)** | **`77.8%`** | **`0.8807`** | **`1.0000`** | **`100.0%`** | **`100.0%`** | **`0.00%`** |
+
+- **Impacto directo del sensor determinista:** el **Lab F1** saltó de `0.677 / 0.823` a **`1.000 / 1.000`**, el **Canonical Match** de `67.4% / 77.1%` a **`100.0%` (`144/144`)**, el **UCUM Unit Match** a **`100.0%`** y **`0.00%` de alucinaciones numéricas**.
+- **Hallazgo honesto de evaluación (`77.8%` Agente vs `88.9%` Baseline en notas narrativas):** en 4/6 `CONSULTA_MEDICA`, el Agente extrajo correctamente los **8 laboratorios embebidos** y tradujo los antecedentes SNOMED al español dentro de `summary`, mientras que el Baseline copió literalmente los términos SNOMED en inglés en `key_findings` — confirmando nuevamente el sesgo cross-lingüe del evaluador léxico `_text_overlap_score` sobre texto narrativo.
+- **Perfil cargado en producción local:** el paciente **José Luis Barreto (MITRE Synthea)** quedó persistido en `data/runtime/clinitrace.db` (`patient_id="synthea_barreto"`, 18 documentos 2017–2026, 10 biomarcadores, 37 alertas, 2 turnos y vault original) para alternar en vivo en Streamlit junto a Valeria Mendoza.
+
+---
+
+## 6. Validación End-to-End del Flujo 2 (Agente Longitudinal ReAct · 2 años de historial)
 
 Sobre una base clínica SQLite poblada con los **63 estudios clínicos válidos** (`dev` 2025 + `test` 2026; `12` mediciones cronológicas de TSH, `60` valores fuera de rango y `9` turnos), evaluamos 5 escenarios completos del Agente Longitudinal trazados en **MLflow** (`longitudinal_agent_google_genai_n5`):
 
