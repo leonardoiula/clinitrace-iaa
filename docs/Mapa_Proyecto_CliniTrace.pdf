@@ -1,0 +1,588 @@
+%PDF-1.4
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R /F3 5 0 R /F4 6 0 R /F5 66 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa)
+>> /Border [ 0 0 0 ] /Rect [ 359.3407 755.9701 516.1477 767.3701 ] /Subtype /Link /Type /Annot
+>>
+endobj
+5 0 obj
+<<
+/BaseFont /Symbol /Name /F3 /Subtype /Type1 /Type /Font
+>>
+endobj
+6 0 obj
+<<
+/BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding /Name /F4 /Subtype /Type1 /Type /Font
+>>
+endobj
+7 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/docs/Presentacion_TP_IAA_CliniTrace.pptx)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 535.0201 503.2015 544.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+8 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/docs/Presentacion_TP_IAA_CliniTrace.pptx)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 535.0201 541.0015 544.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+9 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/docs/presentacion_iaa_clinitrace.md)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 495.5201 503.2015 505.1201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+10 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/docs/presentacion_iaa_clinitrace.md)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 495.5201 541.0015 505.1201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+11 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/docs/guia_defensa_oral.md)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 466.5201 503.2015 476.1201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+12 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/docs/guia_defensa_oral.md)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 466.5201 541.0015 476.1201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+13 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/docs/assets/benchmark_test_quality.png)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 437.5201 503.2015 447.1201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+14 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/docs/assets/benchmark_test_quality.png)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 437.5201 541.0015 447.1201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+15 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/docs/assets/benchmark_tradeoff_local_vs_api.png)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 398.0201 503.2015 407.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+16 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/docs/assets/benchmark_tradeoff_local_vs_api.png)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 398.0201 541.0015 407.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+17 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/README.md)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 289.0201 503.2015 298.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+18 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/README.md)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 289.0201 541.0015 298.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+19 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/SPEC.md)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 260.0201 503.2015 269.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+20 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/SPEC.md)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 260.0201 541.0015 269.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+21 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/docs/resultados_experimentos.md)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 231.0201 503.2015 240.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+22 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/docs/resultados_experimentos.md)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 231.0201 541.0015 240.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+23 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/docs/antecedentes.md)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 202.0201 503.2015 211.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+24 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/docs/antecedentes.md)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 202.0201 541.0015 211.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+25 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/PROGRESS.md)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 173.0201 503.2015 182.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+26 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/PROGRESS.md)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 173.0201 541.0015 182.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+27 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/CHANGELOG.md)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 144.0201 503.2015 153.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+28 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/CHANGELOG.md)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 144.0201 541.0015 153.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+29 0 obj
+<<
+/Annots [ 4 0 R 7 0 R 8 0 R 9 0 R 10 0 R 11 0 R 12 0 R 13 0 R 14 0 R 15 0 R 
+  16 0 R 17 0 R 18 0 R 19 0 R 20 0 R 21 0 R 22 0 R 23 0 R 24 0 R 25 0 R 
+  26 0 R 27 0 R 28 0 R ] /Contents 71 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 70 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 
+  /Trans <<
+
+>> /Type /Page
+>>
+endobj
+30 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/AGENTS.md)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 756.0201 503.2015 765.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+31 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/AGENTS.md)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 756.0201 541.0015 765.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+32 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/.agents/skills/ficha-preconsulta/SKILL.md)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 727.0201 503.2015 736.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+33 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/.agents/skills/ficha-preconsulta/SKILL.md)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 727.0201 541.0015 736.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+34 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/docs/adr/0001-synthetic-clinical-dataset.md)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 692.7701 503.2015 702.3701 ] /Subtype /Link /Type /Annot
+>>
+endobj
+35 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/docs/adr/0001-synthetic-clinical-dataset.md)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 692.7701 541.0015 702.3701 ] /Subtype /Link /Type /Annot
+>>
+endobj
+36 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/docs/adr/0002-langgraph-deterministic-verifier-hitl.md)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 648.0201 503.2015 657.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+37 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/docs/adr/0002-langgraph-deterministic-verifier-hitl.md)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 648.0201 541.0015 657.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+38 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/docs/adr/0003-local-ollama-vs-gemini-api.md)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 598.0201 503.2015 607.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+39 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/docs/adr/0003-local-ollama-vs-gemini-api.md)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 598.0201 541.0015 607.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+40 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/src/clinitrace/schemas.py)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 489.0201 503.2015 498.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+41 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/src/clinitrace/schemas.py)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 489.0201 541.0015 498.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+42 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/src/clinitrace/pipeline/ingestion_graph.py)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 460.0201 503.2015 469.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+43 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/src/clinitrace/pipeline/ingestion_graph.py)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 460.0201 541.0015 469.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+44 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/src/clinitrace/pipeline/baseline.py)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 431.0201 503.2015 440.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+45 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/src/clinitrace/pipeline/baseline.py)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 431.0201 541.0015 440.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+46 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/src/clinitrace/verifier.py)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 402.0201 503.2015 411.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+47 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/src/clinitrace/verifier.py)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 402.0201 541.0015 411.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+48 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/src/clinitrace/normalization.py)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 373.0201 503.2015 382.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+49 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/src/clinitrace/normalization.py)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 373.0201 541.0015 382.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+50 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/src/clinitrace/agent/clinical_agent.py)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 344.0201 503.2015 353.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+51 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/src/clinitrace/agent/clinical_agent.py)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 344.0201 541.0015 353.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+52 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/src/clinitrace/agent/tools.py)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 315.0201 503.2015 324.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+53 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/src/clinitrace/agent/tools.py)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 315.0201 541.0015 324.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+54 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/src/clinitrace/data/synthetic.py)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 286.0201 503.2015 295.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+55 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/src/clinitrace/data/synthetic.py)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 286.0201 541.0015 295.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+56 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/src/clinitrace/data/pdf_loader.py)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 257.0201 503.2015 266.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+57 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/src/clinitrace/data/pdf_loader.py)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 257.0201 541.0015 266.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+58 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/src/clinitrace/evaluation/metrics.py)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 228.0201 503.2015 237.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+59 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/src/clinitrace/evaluation/metrics.py)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 228.0201 541.0015 237.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+60 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/src/clinitrace/llm.py)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 199.0201 503.2015 208.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+61 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/src/clinitrace/llm.py)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 199.0201 541.0015 208.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+62 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/src/clinitrace/storage.py)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 170.0201 503.2015 179.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+63 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/src/clinitrace/storage.py)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 170.0201 541.0015 179.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+64 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (file:///D:/Documentos/Estudio/Maestria/maestria/IAA/tp_2/clinitrace/src/clinitrace/ui/app.py)
+>> /Border [ 0 0 0 ] /Rect [ 482.3055 141.0201 503.2015 150.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+65 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/leonardoiula/clinitrace-iaa/blob/main/src/clinitrace/ui/app.py)
+>> /Border [ 0 0 0 ] /Rect [ 514.3375 141.0201 541.0015 150.6201 ] /Subtype /Link /Type /Annot
+>>
+endobj
+66 0 obj
+<<
+/BaseFont /Helvetica-BoldOblique /Encoding /WinAnsiEncoding /Name /F5 /Subtype /Type1 /Type /Font
+>>
+endobj
+67 0 obj
+<<
+/Annots [ 30 0 R 31 0 R 32 0 R 33 0 R 34 0 R 35 0 R 36 0 R 37 0 R 38 0 R 39 0 R 
+  40 0 R 41 0 R 42 0 R 43 0 R 44 0 R 45 0 R 46 0 R 47 0 R 48 0 R 49 0 R 
+  50 0 R 51 0 R 52 0 R 53 0 R 54 0 R 55 0 R 56 0 R 57 0 R 58 0 R 59 0 R 
+  60 0 R 61 0 R 62 0 R 63 0 R 64 0 R 65 0 R ] /Contents 72 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 70 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 
+  /Trans <<
+
+>> /Type /Page
+>>
+endobj
+68 0 obj
+<<
+/PageMode /UseNone /Pages 70 0 R /Type /Catalog
+>>
+endobj
+69 0 obj
+<<
+/Author (Leonardo Iula) /CreationDate (D:20261129125757-03'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20261129125757-03'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (\(unspecified\)) /Title (Mapa Completo del Proyecto CliniTrace \(TP IAA UBA 2026\)) /Trapped /False
+>>
+endobj
+70 0 obj
+<<
+/Count 2 /Kids [ 29 0 R 67 0 R ] /Type /Pages
+>>
+endobj
+71 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 3507
+>>
+stream
+Gb"/*>>s<:(4OT53"MLYcD4r$hjq4d+i"e[&7B8ITrTSMWuFdg[daO<eGf5+8%q@Jde(fuF=":Gl0(\7c:+?."!'U"r?!Qj5$c"@(C&*6Wu3TaZf(*WNiq6o]jZ%XbL::i4$L/,dnEhUfFEfsh=`tK!_rE3/-_(oQE**/c/50feolZI(YFEBbbHd!K/shi7P^92)%QjD%E!n'4QUOL/CI''$%sLSo.5/$6'8g4X2!TX2q$qPI[950G^[8mAa@&8RYg<t2JBh@Cohc!r$DW3l'c6=TGGbU@0)\SC6%8\D^)\2l>QHd9g`;8.8Fr\?HfVUP3dd4fp8f\T\3>cfc3I_kAV=U@\3*Da`)onX.COr(NCQX9X7"1,^tYZ17t!nM[LDAR#_1D1`:q>)p\'rJ/\:J^XXuf$]udH/<W[R+02\I@jMlPZFDK)ZliKk6m@J5(+->Gpd%/$?dR#HOITB]<f_oGIWShhMDg6WhhsM0M$,FBKLnum6sT4H://cfa,jmW+2$N7+_D_G0Sdh^<]okFJ>qf&#Q`H]jZJ)sM+rX-LHOWOP7\$;#>t:F5f=6afdo?2W1Ne3=VC3p(%df%KX4aEE.3U!pBYnUfB-0N-frUY7_'3@<#opeJfd;g:W*g/4M!&>aP^Ce8N)!pD#m&eBO2'7L0ZoLV;KBoe10.CN\c[0:&:h#8Kn_"^8DjGA)IFin;2OfQLC2Q:VPsqN4EVHI_C&V,p!MW`4@kZLit*;"$YWKB>;.-Q-@B?Q/1cKmYtj[mt"D[1GB$fdQD(L3mHQMRUO]NR0*rCW:=@u"!e^iLn%iSg!mB2.RPt/e0QcC!c90[W@gSF5`ip*&`G6F&PFKnjd"YL4e"m^"-B^Jn[s1G^BG[DptT7oqX.k*['`()\PqY%*>[q'd3kN\.E2FL`<)%X=jmt-[YB3lRN`sN,"dFiB2HW?2r-446u^=joSAt7[^FV;04lH&R@hmVYaq]OgHp.fg13t@!,"Ec+(m^L?*0j9>"-cC`sl3B[AlpPZ$lf823UsSn/b>"YKiI+]+DJk]\p1c1j]giP1nus$()"M\%BokM8Z+#rtg.#+4iP=,]'ZlndP">MYMe9l.puJ;4EX79nf&E*hk0<MuNdGiY'JnXBM(MT@H'7_)]1Vn4#/Q::'?Q@o/&CBenP>"-iP9?j).?C!W$fb>`#b>oD/!7:HfSAb\riANo:$r:ee]Q\#G<co?PEk5sEgZo&>kIBO/flWq21NTXcbYB#2SiO1@RGm0c3IG"+!4O#%n.Kle'_PfRUEti#LL5Ebim%EtM/7p*O3IK"hMPh\@n)A8W6&MA'#IK`EGFP-`AiG-,=,+dDfg;I5Ko9%^b*8W-Gp+r#pBVC*!E/d61CaQB35dM'.8P[.&@8"%8V8'5Uf+<',(q#T"dO(!Y^B4mo+FQaYDGnHgb@,OD3_UC$k1tCqOrPh33(nfi;u5d4m';g>..bhd<q:T5T>^P[n9A`<bB+3i@gItHct\jOR2f_"f%5R1u:8=3l(Y?[PqZNMr0&l=o-.?9sW\XhC!8m3F#Bmq<FcAftO>q]"`;fh^MW:'M]$Xao]1;-^`^iYB-,fMq*>4/PS/9Ail(F-Bm+TnMl"6>EVrn<oZA>.SQ+,XMcTI3kJ2Il`9XCe&g[^gK&!%(GaFuBDXs2h+d,qAKM/HjS(^6jf`#fRhET\!gf`U_`:"Ak>ekd4@l%k%jF)2A6`NZ*2=apN!_k?@t;E5N%9sG2l<_]m[d$UHH]_NQUPOr^g(GZ\FDg#OpN1d]F@=YKCZ6(hP:=1m:`Z9epjaEf#Cl/R2V'3!J[@0[Ve.kO^cE.NLHoYSl=6IJ:efi6/uNO\*X_93#nZl`mXE[e)*tYcCdnW]'\+h*ER0;JJ7feW6R/65TfUQ)K=e^Z%fWH<nu>5GPaL>&afZ!/Hi5sHS`5LUA_Si"hL)":p*-1okcbT_BL=5S?aTt7?ADFAeG.5)X*H*F,cH[0)8Cj5U""'DZb:IiXfE>s'j&rk5GoV0."@CX&SOK_,P>3S?EX5(>[5#?L#\69s+1^/.#p22`qT"%N18(c0uj?1Ep3.M%3b+(u7.9?L>97kUia\ACD1)34:7ah?Pb:IpIf]!$$(9=+'H;hmTpWI,B`>\6\Uja#+%_lT5O7Z?XmIGeO:&H(Kp<5M.*"/``D+^!r[`3=)jMQk/?d0f_+$phq>=\*0+9;Ji]]iCh-rL`#[s<UJ1%1k6A:/SDGVVeaY>,C2fU*mhV0loQQc4^_kid`c=T&WQ&O5/66Zm.!=;_Z/)&\fOh+>F>W#p6=#"N5G?\>\>HKTQ2o^2'"Q5(#7t+3Br3bU5L^3a@3*Q#7bHSDZuld.#<l;-FrYRe+o>46VYY4^8&:gaYReO8!#6P'dIAAN*JfRo[pP9`E'WV^ZoiSDCCJ-R9h%"[RK>_aQsZ+hOk,rRj-H+n:5sl?k9WK)o\4^<^oEpm6b5PbO?taWY:KVTrYG]A2JW<Oio7Wp5nci)9HQ*nG11?fAMGt%CE!<EWNZ?Ddr-pmW!G;B78NRNM^F^omJ:@Ga,*MT_$-'gKB[kGVhnO;L3o!;s(:qTtJ4+EXWpDaZtMZ6MWT#T)"e39WF4bbq6Fp2E[a<cS[K8fT'`hXW86E[-c+C,;/Mi9D19-R.`-PVQlB'r"Xer4jZD^;!uudIL+)%a17>*o_4]f?Q;d(Im*Yi?0STHLA\sH8,DaAa'kW;<:'_\Unu->7@0[tB65[HWj@Q=jT?C\*]*'kqL`=p@r`B@B;]7L/2G$XPc[/.6dV+ZqC)*ae#c_AlSV8k$d35Iqh+P&q9e.S"1mB'4e*Hk?^OQ;;0PV<_=o,]H2&!"/AXldi+'?:OstAA.,](f`l\s+]L_U%GjNjlG&Un1S<t-1EtRTF0AV@[@>=`<hgOG7?Zote,CI,Ak.43%P'f4JE.bC&88e_*6D2eeYRHZNcdFkS]KXbp*]ZQd??MTc&jWNPj&*bdc;BYNX;!TuSIWL+K$.g8XS^9neFrudB924ArKMaiHnU\f(=^WY%X]nI4ef:9A`56f$`[uNKQXHk/!CYZ%O[([icYaN-,2sr*o-<1=-rq@ofsm#LS*CB&)C&+&tO27><pnf4n.,4Us2%Dpmb]=42*\c]_l>#5AdnG`TDVEG)gSM%D[UjXA7skUNO.FkK<1O8EGYQQLXaQ,gO$6:tNQC8a.(8_\To$Y5*C2o7*OEGD,DCalJNCUU+mZ^Ppu]/_B/#h9'YjY<dIf8+2;YBrabW7$bb_7,E/@X.r81WH/3;TY$;s`\dVrO4%7Hqi+BMe$hBHGs/S2LNr*AQL".XlGZddFhd3^SpDfDW4dX'5.3o2:^O2SME-;5Hu+[p]Q]G1[Kk<jh(d[(JCujY[01Y[qrIs(=(<P-br4C@Ac'.eCMNJX-dCOXTFIsfdP??j,ZL,q7u'[+bB_=jF>DO(Z*#_"lJA*LlO,GfD9*Rb+#8^o#YO*ILl)[2+DYnjJn4=VRuA.p6%?%'/@D!@C-_NF+qBOrZL(S_!cS&C5pL<b~>endstream
+endobj
+72 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 3545
+>>
+stream
+Gb"/*>Edc#(4P^ZELsW&#oMQZo9MtF4.0Zc8N4%W>=DPYYQaF4[N*C9+gjO`O5p[l2[oo&o0fN6aHDR$h`3_V)kc63:k+*#i:e+JD[\<nQn?.Y2&g.+pg\L?mE2A2g8=!L^?^F3H(*jZ#55rL9m7otdfrP@FfYelE,ABpJZl4Slt74h3/4T(Q>=@YQtQtK$Hq=gXSc&"%,\s[D*-4M>%t]`3joQf5LD(?Pi!/'EghIFA9Yd@Fj'6\;T7\[l[#V(U[OrFltiDs?,J#^`p.;Kc"GerJuK\K+17LG@I.P^-\S$',[u@1XJDT6mjS\%nDH$)1Dn"M%14`?29`eMlo-rABDcR90cXQL4l&>4Yg:;DEq%FYRR]3239Va,$%+6FMhnS$Mo4;8Xm)/1S?pcMO8+V8\6sPn9t<X<0JuYSX9k0!/P5hNki-QjIsddBCItIZP[hjrT'D%q0cU]\)j-m?AfTRQrQ1(;HV^@n@1A'\'erA[HaYT;N(LQ;##=&lDp:hnKcjNggijUjd8`jC*YZliCBIPsA._`@R63(,U1mBACWLb--:&?/&3df-0Ea[C"]rYc`WLA3-m81$F@CEV@3gFQMkcNP4^7&VBtAK_a:/h"T$mrQ\PnqqELTlZp?i\Vah_#dA0Qkl"ADm<*Ska90o#QUbp^&(ZUu"`j=-`];OoBZA)^Ok'6$g!FZO_$-MK+F%Z'EY]D/>OZ"pN5Pc$&TZ!)FtjtHd3%gN%c^T-9dPEn@LU\oPFW&J\FS^&j@gK'pP?UhjV).f<^7uJS:anYk-+/[LoL:jB;--"q['ZX[1JF%`NfWO^+Q5JE#aT0IO&e`8&LW:S^.2+BW362C-J%^Ga7lfZCrXLBYnJBIkH"([%<][u:69t;Qqq(E\Y]LRW,SM5OH@'ZuI4qPNm2_QQ/^6CHWkZ.J>t<FVDRpn%,:FaM%eihhb=aCI!qpE^%p:$p,iiH,F<ibYr^`0o-pSr4=GfUW3J<\TF9fkUJaOcXHXVS'M#HUr7Q.*a&,8Ds((>:ZiW:2H6]ajW,f/4uBCap;;1Llm2t2P%RPoO9(H#5085@4Gn,hm=(KNMf'qAR"?s0Dl2^Ki=,puAX]"6uKH\>JF.K@!mL_;DFi;JGaoQ8qD7kp%.Os?V*7A61nIgF.FQ-uU#PiGV)HAqFiW9_=.Hb(f_9Z"o7.4(=e=E4TE7-,g3fE=3C`EA=X;7[YIndsoqaR].7ILV;)4,EBdaB23d+@86Uo+^Y\,C%0"0@rW74OQHP=Ogt[O;Ml7">6bZr$t6.\Q'*IM`ln]XALMTN0p>#>)Ud#NAMh^Uhq"13$##KV?g;05cp[1lbDDC_@1])eYr]Rr@oJn.qE_E1D_e&.EE%'WZ?]$fbq>Pq4M;DE(]-coe@9(KfRFfN^*(6QRg>P?/7k?'?`+Y`4R:mp.hsQHfM8#[f-\<P`&>f,[2"0kHWlYfP9sYU!hWCW[o5Ke]Of=Y#Z(%C?<-C=/uR#[GDd&(@*HJ;rc@BL1?L=,HI<NG/C[J.8_MZRmLE\q'fo'NL.k&]O\VnfM:%X[Mp_m6s0gY#r0?!4=%(=='L<l84N*3MW(Zo@DZ]si22V05-h0G_,tEJ3@=hJc`^^<\n6P[fq.,[U222mN,S(&Kk%%fW_"KFQ3H-(/1#f['rV8.7AVQBONKY/#`5!t&Ms*e.I@]\[:@XhFDZ'"A('q=N`5Enf;.MR-TEG)HZIIbBc6mVPYGLL8D/*E;^bl4@ENg8T&?L=m))S%q]lDca1]-To&Q#;F:Oq8\b#TF_=;;8N5*R'Hg4G@3.4S/k5go&?=WrE_aO!MP"99>k1A+m-\D!tRJhn=ci6[5mB*`r8Bq?cg4TT).Y'ApG([8h(ZHGCM?Kb+U4r,VLt:GBN_83a#8Fni7Q4P8=K5qk;s=itU<S<5'1XKbQK)g&()IGIFS!I,Xo9H&Ah$4oS#$Y<nidlD=d2c7dI@TdpLCmCfU5jVM2O"qN7W$@PFRq&Mll__5!\uboc5o^nW!4CqqQ;KWq&/eTKhL0o2E7O(\.b^*gZ1<@9YCJ0M`Wk\K,F/KQ>V5\qJL=E?*<".X^4N*dD#F@_M=0JdB>k]eTC_K);=dohs)rni&:T3@/sX-E(H#=Y*:7s3.ZXgl`t>nXl&POa(Cs:pf.GYaBt32ooqKC+.?'VEB,,XUOI-HZ'mTCX`#2\F'OPDNE2f1-A)&\[[)\B0VpBSt_@Ts1%TH<tTOAdpI$Aaq2a@,`,M\P/L61)[B58`"5XO'p[*L;>Gd+o,CdHKSQ'cnM/\ioF&*S_)AHo2f,CN-`DCl,Z:O$(Z7B3m72H8Q8;D;Yo[%;Muo0B34b&&,+M)$'b_=7TA@7(cQ^YTcB_="A?`a<V=B,6a(?j6kE]u'JTM&=M.K@]iY[X/`WbD9?sNI&_g!16Io+fBkCQqN)=OGJ+T9RNd0qa:_]+k;"]L_iU:``?NoKqr^'U$5Z8G<d'X88"Lunp%65eT-`lU7S$t?dl7gX4+g]cbeUmH=ir]m&2(8't[.^@eQFWc`adL2l@Y8gJ,20eOdRL^/h^*gW01aGG]CDI^dY1+"R9Y&SMjQ'M_;d'lk.Z[2ZE0Z]2>f:Pi?1?ZGd\,KmO0hZ$3Z$g+KBO2\"*&1m(RX+Jc@SB=,25O8.p]'E%Pg44"<XpO1&r5Z=>Fin$&\L+Q]BHoZ4'%HT//*BFE.f&*W#p,?Jo\crP:Q'QObf<-1l"(ZcnMX7W(H+l_U*Xn0nh;Jh)-Dl.q>`kL+i(Abi3DE)pFP->_>S8u?[Q88D.=-#:Td5B-2l+fn!9%iJ"7j'i(El!,q!#KD1e5DU[dAp$_b!r`558CR18?KR;@CNI.bIMhMGWm5ah"H6"*M9IH2F+@gij)FWR&en36L/QTt\rsD'1_o&$M7h%_5X5FLU7a5)fUA>lQG?kVA^%k1!HR)2@([#/]0/W(j#B%8dk)401JmrTi4`?M[Tj;RWo8>%-/1;FFC,/D+5#Q\b'3)(a_=A!.,Vgl"CKi&flimIi)'[Ad0>jhmHdK;BbF5q&_qgZ\31%8;-7hNDpQ^#k`XU@VsPj*q`@+>]7#mEMCV#W)dVU%4VH4`-'e_r&JYkd]I4dr+T7GEpXs9cO_3]0&^!aso)G"SI3PDDBM>_5<'Lqfk9@M]G8T!2"=?@S./T2*K_q9<P+Ws(EO:bQ-:BuNONFs`&YfPmk2?O$:-ZO1PGpt7o(AKB%b2LWgU*G*RplXkHp(**^-j@KVHi=?6aW+6>Wt+s+1g9MG=H\@R*7=&=(8G6Z6u1m/2gL_hl4J%>p[rfg\KJ#G(qb6ZsAC)VTLYU<EO(;FK8>o`?sd%ZTC2!=DY#(DQ^G(b1,jVRN&@;nO[@L-JQ4Q3a:Q:>0H<9G&M8BHg>lgGAg]uR,;bJG*?aT]7Fk.ZB;a3VFol$1S\0RdecGi8!]@j0Ol8i(Sq+0Aq>j1<UR)=M`'Mu>nE]9Xe;LDpGS-WLNTsnAWZlsi^.&E6s[Y(Ue1f2l5=\Nm]1)lq$g/\.2l&cRSb![f?l'ZS4\(YaKuY`0nQkqLgkpf&1G*\WH<cnrrGaYC8h~>endstream
+endobj
+xref
+0 73
+0000000000 65535 f 
+0000000061 00000 n 
+0000000133 00000 n 
+0000000240 00000 n 
+0000000352 00000 n 
+0000000550 00000 n 
+0000000627 00000 n 
+0000000742 00000 n 
+0000001002 00000 n 
+0000001251 00000 n 
+0000001506 00000 n 
+0000001751 00000 n 
+0000001997 00000 n 
+0000002232 00000 n 
+0000002491 00000 n 
+0000002739 00000 n 
+0000003007 00000 n 
+0000003264 00000 n 
+0000003494 00000 n 
+0000003713 00000 n 
+0000003941 00000 n 
+0000004158 00000 n 
+0000004410 00000 n 
+0000004651 00000 n 
+0000004892 00000 n 
+0000005122 00000 n 
+0000005354 00000 n 
+0000005575 00000 n 
+0000005808 00000 n 
+0000006030 00000 n 
+0000006411 00000 n 
+0000006641 00000 n 
+0000006860 00000 n 
+0000007122 00000 n 
+0000007373 00000 n 
+0000007637 00000 n 
+0000007890 00000 n 
+0000008165 00000 n 
+0000008429 00000 n 
+0000008693 00000 n 
+0000008946 00000 n 
+0000009192 00000 n 
+0000009427 00000 n 
+0000009690 00000 n 
+0000009942 00000 n 
+0000010198 00000 n 
+0000010443 00000 n 
+0000010690 00000 n 
+0000010926 00000 n 
+0000011178 00000 n 
+0000011419 00000 n 
+0000011678 00000 n 
+0000011926 00000 n 
+0000012176 00000 n 
+0000012415 00000 n 
+0000012668 00000 n 
+0000012910 00000 n 
+0000013164 00000 n 
+0000013407 00000 n 
+0000013664 00000 n 
+0000013910 00000 n 
+0000014152 00000 n 
+0000014383 00000 n 
+0000014629 00000 n 
+0000014864 00000 n 
+0000015109 00000 n 
+0000015343 00000 n 
+0000015463 00000 n 
+0000015942 00000 n 
+0000016012 00000 n 
+0000016337 00000 n 
+0000016405 00000 n 
+0000020004 00000 n 
+trailer
+<<
+/ID 
+[<511c744c8061349dc662826899a998e4><511c744c8061349dc662826899a998e4>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 69 0 R
+/Root 68 0 R
+/Size 73
+>>
+startxref
+23641
+%%EOF
