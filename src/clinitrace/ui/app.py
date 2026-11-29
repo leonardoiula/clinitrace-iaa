@@ -261,20 +261,51 @@ with tab_history:
             if spec_filter == "Todas"
             else [d for d in patient_docs if d.get("specialty") == spec_filter]
         )
-        df_docs = pd.DataFrame(
-            [
+        # Enriquecer cada documento con resumen compacto de analitos/hallazgos linkeados
+        table_rows = []
+        for d in filtered_docs:
+            det_row = store.get_document_detail(d["doc_id"], patient_id=active_patient_id)
+            labs_row = det_row["lab_results"] if det_row else []
+            if labs_row:
+                preview_parts = [
+                    f"{x['analyte_canonical']}: {x['value_text']}"
+                    + (f" ({x['flag'].upper()})" if x["flag"] in ("alto", "bajo") else "")
+                    for x in labs_row[:4]
+                ]
+                if len(labs_row) > 4:
+                    preview_parts.append(f"+{len(labs_row) - 4} más")
+                linked_summary = " | ".join(preview_parts)
+            elif d["key_findings"]:
+                linked_summary = f"{len(d['key_findings'])} hallazgo(s): {d['key_findings'][0][:70]}..."
+            else:
+                linked_summary = d["summary"][:80] if d.get("summary") else "—"
+
+            table_rows.append(
                 {
+                    "ID": d["doc_id"],
                     "Fecha": d["study_date"],
                     "Categoría": d["category"],
                     "Título": d["study_title"] or d["filename"],
                     "Especialidad": d["specialty"] or "No informado",
                     "Médico": d["ordering_physician"] or "No informado",
-                    "Institución": d["provider_name"] or "No informado",
+                    "Analitos / Hallazgos linkeados": linked_summary,
+                    "Archivo": d["filename"],
                 }
-                for d in filtered_docs
-            ]
+            )
+        df_docs = pd.DataFrame(table_rows)
+        st.caption("Tip: hacé clic en cualquier fila de la tabla para abrir su detalle estructurado y texto original abajo.")
+        table_event = st.dataframe(
+            df_docs,
+            use_container_width=True,
+            hide_index=True,
+            on_select="rerun",
+            selection_mode="single-row",
+            key=f"hist_table_{active_patient_id}",
         )
-        st.dataframe(df_docs, use_container_width=True)
+        selected_rows = table_event.selection.rows if table_event and table_event.selection else []
+        clicked_doc_id = (
+            filtered_docs[selected_rows[0]]["doc_id"] if selected_rows else None
+        )
 
         col1, col2 = st.columns(2)
         with col1:
@@ -309,7 +340,7 @@ with tab_history:
                 st.caption("Sin valores fuera de rango registrados.")
 
         st.divider()
-        st.markdown("#### Visor de Documento Original (texto médico literal y archivo fuente)")
+        st.markdown("#### Visor de Documento Original (analitos linkeados + texto médico literal)")
         doc_options = {
             d["doc_id"]: (
                 f"{d['study_date'] or 'S/F'} | {d['category']} | "
@@ -317,18 +348,21 @@ with tab_history:
             )
             for d in filtered_docs
         }
+        doc_keys = list(doc_options.keys())
+        default_idx = doc_keys.index(clicked_doc_id) if clicked_doc_id in doc_keys else 0
         selected_doc_id = st.selectbox(
-            "Seleccioná un estudio para inspeccionar su texto original íntegro",
-            options=list(doc_options.keys()),
+            "Estudio seleccionado (podés elegirlo acá o haciendo clic en una fila arriba)",
+            options=doc_keys,
+            index=default_idx,
             format_func=lambda did: doc_options[did],
-            key=f"viewer_doc_{active_patient_id}",
+            key=f"viewer_doc_{active_patient_id}_{clicked_doc_id or 'none'}",
         )
         if selected_doc_id:
             detail = store.get_document_detail(selected_doc_id, patient_id=active_patient_id)
             if detail:
                 c_meta, c_dl = st.columns([3, 1])
                 c_meta.caption(
-                    f"**Archivo:** `{detail['filename']}` · "
+                    f"**ID:** `{detail['doc_id']}` · **Archivo:** `{detail['filename']}` · "
                     f"**Ruta original:** `{detail.get('source_path') or 'Guardado en SQLite (texto sintético/manual)'}`"
                 )
                 src_p = Path(detail["source_path"]) if detail.get("source_path") else None
@@ -347,15 +381,38 @@ with tab_history:
                         mime="text/plain",
                         key=f"dl_txt_{selected_doc_id}",
                     )
-                if detail["key_findings"]:
-                    st.markdown("**Hallazgos extraídos:** " + " · ".join(detail["key_findings"]))
-                st.text_area(
-                    "Texto médico original íntegro (tal como figuraba en el estudio)",
-                    value=detail["raw_text"],
-                    height=240,
-                    disabled=True,
-                    key=f"raw_view_{selected_doc_id}",
-                )
+
+                col_struct, col_raw = st.columns(2)
+                with col_struct:
+                    st.markdown("**Datos estructurados linkeados**")
+                    if detail["lab_results"]:
+                        st.dataframe(
+                            pd.DataFrame(detail["lab_results"])[
+                                ["analyte_canonical", "value_text", "unit", "ref_text", "flag"]
+                            ],
+                            use_container_width=True,
+                            hide_index=True,
+                        )
+                    if detail["key_findings"]:
+                        st.markdown("**Hallazgos extraídos:**")
+                        for kf in detail["key_findings"]:
+                            st.markdown(f"- {kf}")
+                    if detail["recommended_followups"]:
+                        st.markdown("**Seguimiento / indicaciones del documento:**")
+                        for fu in detail["recommended_followups"]:
+                            st.markdown(f"- {fu}")
+                    if not detail["lab_results"] and not detail["key_findings"]:
+                        st.caption(detail.get("summary") or "Sin ítems estructurados adicionales.")
+                with col_raw:
+                    st.markdown("**Texto médico original íntegro**")
+                    st.text_area(
+                        "Texto original",
+                        value=detail["raw_text"],
+                        height=260,
+                        disabled=True,
+                        label_visibility="collapsed",
+                        key=f"raw_view_{selected_doc_id}",
+                    )
 
 with tab_calendar:
     st.subheader(f"Agenda de Turnos Médicos — {active_patient['display_name']}")
