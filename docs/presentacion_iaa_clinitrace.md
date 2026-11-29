@@ -41,6 +41,8 @@
   - **70 documentos** con partición congelada **`dev` (30)** / **`test` (40)** y **0 solapamiento exacto**.
   - **9 plantillas heterogéneas** (incluyendo tablas *Actual vs Anterior*, paneles largos multipágina de 10 analitos, informes narrativos de imágenes/consultas, turnos y correos trampa de facturación que nombran "TSH/Hemograma" sin resultados).
   - **162 analitos** (`37%` fuera de rango), **16 docs** con ruido tipo OCR y **23 docs** con metadata faltante controlada (con contexto simulado del paciente para evaluar HITL objetivamente).
+- **Validación externa Out-of-Distribution (15 casos clínicos reales en español — `bigbio/meddocan`, BSC/SciELO, trazados en MLflow):**
+  - Un piloto inicial reveló un punto ciego real (`CONSULTA_MEDICA` dejaba `lab_results` vacío ante labs en prosa). Tras refinar `prompts.py` (`extract_v3`), el **Agente v3** extrajo **`88` analitos reales (+29,4% vs `68` del baseline)**, acertó **`100%` en hospital y médico** vs anotaciones humanas del BSC, y **eliminó las 5 alucinaciones numéricas del baseline (`7.35% -> 0.0%`)** activando `retries=1` exactamente en los 2 casos problemáticos.
 - **Validación cualitativa sobre datos reales (100% local, gitignored):**
   - Búsqueda exploratoria en Gmail real confirmó que **8 de cada 10 correos con PDF** son ruido administrativo/personal y 2 son estudios clínicos reales (Patología 3 págs + CentraLab 6 págs).
   - En local con `qwen2.5:7b`, el informe real de anatomía patológica (3 págs, 6.561 chars) extrajo fecha, proveedor, 8 resultados y 3 hallazgos con **`grounding = 100%`** y disparó HITL automáticamente por falta de médico solicitante/especialidad.

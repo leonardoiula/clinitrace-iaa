@@ -391,7 +391,7 @@ def build_ingestion_graph(
             user_content += "\n\n" + RETRY_CORRECTION_TEMPLATE.format(issues_bullet_list=bullets)
 
         cache_payload = {
-            "node": "extract_v2",
+            "node": "extract_v3",
             "provider": chosen_provider,
             "model": resolved_model,
             "doc_hash": state["document_hash"],

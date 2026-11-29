@@ -218,6 +218,11 @@ SECTIONS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
                 "src/clinitrace/ui/app.py",
                 "Interfaz Streamlit liviana (4 pestañas) y CLI Typer (generate, eval, ingest, ask).",
             ),
+            (
+                "eval_meddocan_ood.py",
+                "scripts/eval_meddocan_ood.py",
+                "Benchmark externo OOD sobre 15 casos clínicos reales en español (bigbio/meddocan + MLflow).",
+            ),
         ],
     ),
 ]
@@ -331,7 +336,9 @@ def build_pdf() -> Path:
                     "<b>Agente LangGraph Gemini:</b> 95.0% resueltos (score 0.9845, fechas 100.0%).<br/>"
                     "• <b>Agente + HITL:</b> metadata 100.0%, pendientes HITL 32.5% → 0.0% (+$0.000074/doc).<br/>"
                     "• <b>Agente Local Ollama (qwen2.5:7b · Radeon RX 580):</b> 94.9% resueltos sobre válidos "
-                    "(score 0.9570, $0.00, 100% privado) — <b>supera al Baseline cloud</b>.",
+                    "(score 0.9570, $0.00, 100% privado) — <b>supera al Baseline cloud</b>.<br/>"
+                    "• <b>Validación Externa OOD (15 casos reales MEDDOCAN/BSC · MLflow):</b> Agente v3 extrae 88 analitos "
+                    "(+29.4% vs 68 baseline), 100% hospital/médico y <b>0.0% alucinaciones</b> (vs 7.35% baseline; 2 retries).",
                     cell_text,
                 )
             ]

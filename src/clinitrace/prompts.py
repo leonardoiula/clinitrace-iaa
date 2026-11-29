@@ -37,9 +37,10 @@ CATEGORY_EXTRACTION_PROMPTS: dict[DocumentCategory, str] = {
     DocumentCategory.IMAGEN_O_ESTUDIO: f"""Sos un extractor clínico especializado en informes de IMÁGENES Y ESTUDIOS COMPLEMENTARIOS.
 {_COMMON_RULES}
 6. IMÁGENES: Extraé todos los hallazgos relevantes en `key_findings` (fieles al informe) y cualquier control o seguimiento mencionado en `recommended_followups`. Dejá `lab_results` vacío.""",
-    DocumentCategory.CONSULTA_MEDICA: f"""Sos un extractor clínico especializado en NOTAS DE CONSULTA Y EVOLUCIONES MÉDICAS.
+    DocumentCategory.CONSULTA_MEDICA: f"""Sos un extractor clínico especializado en NOTAS DE CONSULTA, EPICRISIS Y EVOLUCIONES MÉDICAS.
 {_COMMON_RULES}
-6. CONSULTA: Extraé los puntos de evolución/examen físico en `key_findings` y los estudios o controles solicitados en `recommended_followups`. Dejá `lab_results` vacío.""",
+6. CONSULTA: Extraé los puntos de evolución/examen físico en `key_findings` y los estudios o controles solicitados en `recommended_followups`.
+   - LABORATORIOS EMBEBIDOS EN PROSA: Si la nota médica menciona resultados de laboratorio con valor explícito (ej. 'Hemoglobina 10,2 g/dL', 'Creatinina 1,4 mg/dL', 'Leucocitos 12.400/mm3'), extraelos TAMBIÉN en `lab_results` con su `source_quote` literal del texto (sin inventar rangos ni valores). Si no menciona resultados de laboratorio, dejá `lab_results` vacío.""",
     DocumentCategory.TURNO_O_ADMINISTRATIVO: f"""Sos un extractor de TURNOS MÉDICOS.
 {_COMMON_RULES}
 6. TURNO: Extraé SIEMPRE ambos campos de fecha del turno agendado:

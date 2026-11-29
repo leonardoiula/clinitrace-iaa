@@ -46,7 +46,31 @@
 
 ---
 
-## 4. Validación Cualitativa sobre Estudios Reales de Gmail (100% Local)
+## 4. Evaluación Externa Out-of-Distribution (Casos Clínicos Reales en Español — MEDDOCAN / BSC)
+
+Para descartar cualquier sesgo de plantillas sintéticas propias, evaluamos el sistema sobre **15 casos clínicos reales en español** del split `test` de **`bigbio/meddocan`** (corpus SPACCC/SciELO mantenido por el Barcelona Supercomputing Center, con anotaciones humanas de hospitales y personal sanitario), registrados en **MLflow** (`ood_meddocan_baseline` y `ood_meddocan_agent`).
+
+**Iteración guiada por Error Analysis (v2 → v3):**
+- Un piloto inicial sobre 4 casos destapó un punto ciego real en `prompts.py`: nuestra regla de `CONSULTA_MEDICA` decía *"Dejá `lab_results` vacío"*, por lo que el agente omitía laboratorios embebidos en prosa médica real (`0` analitos vs `16` del baseline).
+- Actualizamos el prompt (`extract_v3`) para extraer también laboratorios explícitos embebidos en notas clínicas con su `source_quote` literal, sujetándolos al **sensor determinista de grounding + loop de reintento (`MAX_RETRIES=2`)**.
+
+| Métrica OOD (`bigbio/meddocan`, n=15, `gemini-3.1-flash-lite`) | Baseline zero-shot | **Agente LangGraph v3** | Impacto |
+| :--- | :---: | :---: | :--- |
+| Documentos procesados sin error | `15/15` | **`15/15`** | — |
+| Exactitud Hospital (vs anotación humana BSC) | `100.0%` | **`100.0%`** | — |
+| Exactitud Médico (vs anotación humana BSC) | `100.0%` | **`100.0%`** | — |
+| **Analitos de laboratorio extraídos de prosa real** | `68` | **`88`** | **+29.4% más analitos reales** |
+| Hallazgos clínicos (`key_findings`) | `72` | **`81`** | **+12.5%** |
+| **Grounding literal promedio** | `95.87%` | **`100.0%`** | **+4.13 pp** |
+| **Alucinaciones numéricas reales** | **`5` (`7.35%`)** | **`0` (`0.0%`)** | **-100% (eliminadas)** |
+| **Reintentos activados por el sensor determinista** | `0` | **`2`** | **Autocorrección en vivo** |
+| Tokens promedio por documento | `1857.4` | `3946.7` | +2.1x por ruteo + 2 retries |
+
+> **Prueba directa del loop de verificación:** En los dos casos reales donde el Baseline alucinó valores numéricos (`S0210-48062004000400008-1` con 1 alucinación y `S0210-48062009000900015-3` con 4 alucinaciones), el sensor determinista del Agente v3 detectó el desvío, activó `retries=1` devolviendo el error como observación y llevó ambos informes a **`grounding = 100%` y `0` alucinaciones**.
+
+---
+
+## 5. Validación Cualitativa sobre Estudios Reales de Gmail (100% Local)
 
 - Búsqueda exploratoria en bandeja real de Gmail con palabras clave médicas confirmó que **8/10 correos con PDF** corresponden a ruido administrativo/personal y **2/10** a estudios clínicos reales (un informe de anatomía patológica de 3 págs y un protocolo CentraLab de 6 págs).
 - El informe real de **anatomía patológica (3 págs, 6.561 caracteres)** procesado **100% offline en `data/private/` con `Ollama qwen2.5:7b`** extrajo fecha exacta (`2026-08-10`), laboratorio emisor, 8 resultados estructurados y 3 hallazgos con **`grounding = 100%`** (`0` reintentos, `125 s`, `\$0.00`) y **disparó HITL automáticamente** por ausencia de médico solicitante y especialidad en el PDF original.

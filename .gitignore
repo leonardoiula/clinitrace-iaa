@@ -25,6 +25,7 @@ data/inbox_real/
 
 # Runtime DBs, Caches & MLflow artifacts
 data/runtime/
+data/external/
 data/synthetic/pdfs/
 *.sqlite
 *.sqlite3

@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes del proyecto se registran aquí.
 
+## [0.4.0] - 2026-11-29
+### Added
+- Evaluación externa Out-of-Distribution (`scripts/eval_meddocan_ood.py`) sobre 15 casos clínicos reales en español (`bigbio/meddocan`, BSC/SciELO) trazada en MLflow.
+- Mapa navegable del proyecto en PDF (`docs/Mapa_Proyecto_CliniTrace.pdf`) con links locales y a GitHub.
+
+### Changed
+- Prompt `CONSULTA_MEDICA` (`extract_v3`): ahora extrae también laboratorios explícitos embebidos en prosa médica con `source_quote` literal; en MEDDOCAN OOD (n=15) elevó los analitos extraídos de `68` a `88` (+29.4%) y redujo las alucinaciones numéricas de `7.35%` (5 en baseline) a `0.0%` mediante 2 autocorrecciones del loop verificador.
+
 ## [0.3.0] - 2026-11-28
 ### Added
 - Evaluación final congelada sobre `test` (40 docs) trazada en MLflow comparando Baseline Gemini (`85.0%`), Agente Gemini (`95.0%`), Agente+HITL Gemini (`95.0%`, `100%` metadata) y Agente Ollama local `qwen2.5:7b` en Radeon RX 580 (`94.9%` sobre válidos, `0.9570` score, `\$0.00`).
