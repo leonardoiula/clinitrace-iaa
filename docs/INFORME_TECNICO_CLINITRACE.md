@@ -66,7 +66,20 @@ flowchart TD
 
 ### 2.3 Flujo 2 — Agente Longitudinal ReAct, 6 Tools y Skill Curada (`src/clinitrace/agent/`)
 
-El Agente Longitudinal (`clinical_agent.py`) corre un grafo `START → agent ↔ tools → guardrail → END` con `MAX_AGENT_STEPS = 8`, `invoke_with_retry` (`tenacity`) y **6 tools con contratos Pydantic y mensajes de error accionables** (`tools.py`), todas filtradas estrictamente por `patient_id`:
+Mientras que el Flujo 1 es un **workflow agéntico controlado** (el código fija la secuencia de nodos para máxima previsibilidad al escribir datos), el Flujo 2 (`clinical_agent.py`) es un **agente autónomo ReAct** en LangGraph (`StateGraph`) donde el LLM decide dinámicamente qué tools encadenar, en qué orden y si cargar la Skill *on-demand*, acotado por `MAX_AGENT_STEPS = 8`, `invoke_with_retry` (`tenacity`) y un nodo determinista `guardrail` obligatorio a la salida:
+
+```mermaid
+flowchart TD
+    Q["Consulta del Paciente / Médico<br/>(sobre patient_id activo)"] --> AG["1. agent (LLM ReAct)<br/>Razona y decide: invocar tools<br/>o redactar respuesta final"]
+    AG -- "tool_calls y steps < 8" --> TL["2. tools (ToolNode)<br/>Ejecuta las 6 tools patient-scoped<br/>en SQLite / Vault / SKILL.md"]
+    TL --> AG
+    AG -- "respuesta lista o steps = 8" --> GR["3. guardrail (Software 1.0)<br/>Bloquea diagnóstico/prescripción<br/>y agrega aviso clínico obligatorio"]
+    GR --> OUT["Respuesta trazable<br/>(con doc_id y archivos originales)"]
+```
+
+> **Criterio de diseño (Gradiente Agéntico — *Building Effective Agents*, Anthropic 2024):** *"No usamos un agente libre para todo: aplicamos el gradiente de autonomía. En el Flujo 1 usamos un workflow controlado de LangGraph porque la ingesta médica exige determinismo y verificación estricta; en el Flujo 2 sí usamos un agente ReAct autónomo sobre las 6 tools porque las consultas longitudinales son abiertas y requieren encadenar herramientas según lo que pida el paciente."*
+
+Las **6 tools con contratos Pydantic y mensajes de error accionables** (`tools.py`), todas aisladas por `patient_id` mediante *closure* en `build_clinical_tools()`:
 
 | Tool | Responsabilidad |
 | :--- | :--- |
@@ -83,7 +96,7 @@ Al finalizar, el nodo `guardrail` verifica la respuesta con `check_clinical_safe
 Soporta tres proveedores bajo la misma interfaz:
 - **`google_genai` (`gemini-3.1-flash-lite`):** usa `with_structured_output(..., include_raw=True)` envuelto en **`tenacity`** (backoff exponencial ante `503/504/429`) y caché determinista en disco (`.cache/llm/`).
 - **`ollama` (`qwen2.5:7b` Q4 local en Radeon RX 580 8 GB VRAM vía Vulkan, ~21 tokens/s):** usa **`response_format={"type": "json_object"}`** + JSON Schema en el prompt + `model_validate_json` (resolviendo el bucle de tokens de `function_calling` en Ollama — *"API compatible con OpenAI ≠ idéntica"*, Módulo 6) con *prefix caching* activo (`509/735` tokens cacheados).
-- **`mock`:** determinista y offline para CI y los 15 tests unitarios/integración en `pytest`.
+- **`mock`:** determinista y offline para CI y los **41 tests** unitarios/integración en `pytest`.
 
 ---
 
