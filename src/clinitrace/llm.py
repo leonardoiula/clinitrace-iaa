@@ -219,8 +219,8 @@ def build_chat_model(
             api_key="ollama",
             temperature=temperature,
             max_tokens=1500,
-            timeout=90,
-            max_retries=1,
+            timeout=180,
+            max_retries=0,
         )
         return llm, resolved
 

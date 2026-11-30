@@ -46,27 +46,28 @@
 
 ---
 
-## 4. Evaluación Externa Out-of-Distribution (Casos Clínicos Reales en Español — MEDDOCAN / BSC)
+## 4. Evaluación Externa Out-of-Distribution (Casos Clínicos Reales en Español — MEDDOCAN / BSC · `n=30` Local vs API)
 
-Para descartar cualquier sesgo de plantillas sintéticas propias, evaluamos el sistema sobre **15 casos clínicos reales en español** del split `test` de **`bigbio/meddocan`** (corpus SPACCC/SciELO mantenido por el Barcelona Supercomputing Center, con anotaciones humanas de hospitales y personal sanitario), registrados en **MLflow** (`ood_meddocan_baseline` y `ood_meddocan_agent`).
+Para descartar cualquier sesgo de plantillas sintéticas propias y validar el trade-off **Local GPU vs API sobre prosa clínica real**, ampliamos la evaluación de `n=15` a **`n=30` casos clínicos reales en español** del split `test` de **`bigbio/meddocan`** (corpus SPACCC/SciELO del Barcelona Supercomputing Center, con anotaciones humanas de hospitales y personal sanitario), registrados en **MLflow** (`ood_meddocan_*_n30`).
 
-**Iteración guiada por Error Analysis (v2 → v3):**
-- Un piloto inicial sobre 4 casos destapó un punto ciego real en `prompts.py`: nuestra regla de `CONSULTA_MEDICA` decía *"Dejá `lab_results` vacío"*, por lo que el agente omitía laboratorios embebidos en prosa médica real (`0` analitos vs `16` del baseline).
-- Actualizamos el prompt (`extract_v3`) para extraer también laboratorios explícitos embebidos en notas clínicas con su `source_quote` literal, sujetándolos al **sensor determinista de grounding + loop de reintento (`MAX_RETRIES=2`)**.
+**Iteraciones guiadas por Error Analysis (`v2 → v3` + fix `timeout=180s` en Ollama):**
+- El piloto inicial destapó que `CONSULTA_MEDICA` omitía laboratorios embebidos en prosa (`0` analitos vs `16` del baseline) → actualización a `extract_v3`.
+- Al escalar a `n=30` en GPU local (`RX 580`), detectamos que casos largos de ~3.100 tokens superaban `timeout=90s` en `llm.py`; subir `timeout=180s` y `max_retries=0` estabilizó el `30/30` sin errores.
 
-| Métrica OOD (`bigbio/meddocan`, n=15, `gemini-3.1-flash-lite`) | Baseline zero-shot | **Agente LangGraph v3** | Impacto |
-| :--- | :---: | :---: | :--- |
-| Documentos procesados sin error | `15/15` | **`15/15`** | — |
-| Exactitud Hospital (vs anotación humana BSC) | `100.0%` | **`100.0%`** | — |
-| Exactitud Médico (vs anotación humana BSC) | `100.0%` | **`100.0%`** | — |
-| **Analitos de laboratorio extraídos de prosa real** | `68` | **`88`** | **+29.4% más analitos reales** |
-| Hallazgos clínicos (`key_findings`) | `72` | **`81`** | **+12.5%** |
-| **Grounding literal promedio** | `95.87%` | **`100.0%`** | **+4.13 pp** |
-| **Alucinaciones numéricas reales** | **`5` (`7.35%`)** | **`0` (`0.0%`)** | **-100% (eliminadas)** |
-| **Reintentos activados por el sensor determinista** | `0` | **`2`** | **Autocorrección en vivo** |
-| Tokens promedio por documento | `1857.4` | `3946.7` | +2.1x por ruteo + 2 retries |
+| Métrica OOD (`bigbio/meddocan`, `n=30`) | Baseline Cloud (`gemini-3.1-flash-lite`) | **Agente Local GPU (`ollama / qwen2.5:7b` RX 580)** | **Agente Cloud (`gemini-3.1-flash-lite`)** |
+| :--- | :---: | :---: | :---: |
+| Documentos procesados OK / Errores | `29/30` (`1` error 500) | **`30/30` (`0` errores)** | **`30/30` (`0` errores)** |
+| Exactitud Hospital (vs anotación humana BSC) | `100.0%` | `72.2%` | **`100.0%`** |
+| Exactitud Médico (vs anotación humana BSC) | `100.0%` | **`96.7%`** | **`100.0%`** |
+| **Analitos de laboratorio extraídos de prosa real** | `145` | **`154` (+6.2% vs Baseline)** | **`202` (+39.3% vs Baseline)** |
+| Hallazgos clínicos (`key_findings`) | `143` | **`186` (+30.1%)** | **`163` (+14.0%)** |
+| **Grounding literal promedio** | `95.57%` | **`97.28%` (+1.71 pp)** | **`99.17%` (+3.60 pp)** |
+| **Alucinaciones numéricas reales** | **`10` (`6.90%`)** | **`7` (`4.55%`, -34%)** | **`1` (`0.50%`, -92.8%)** |
+| **Reintentos activados por el sensor determinista** | `0` | **`10`** | **`5`** |
+| Latencia p50 | `1.82 s` | `88.94 s` | `6.07 s` |
+| Costo / Privacidad | API externa | **`\$0.00` · 100% local** | API externa |
 
-> **Prueba directa del loop de verificación:** En los dos casos reales donde el Baseline alucinó valores numéricos (`S0210-48062004000400008-1` con 1 alucinación y `S0210-48062009000900015-3` con 4 alucinaciones), el sensor determinista del Agente v3 detectó el desvío, activó `retries=1` devolviendo el error como observación y llevó ambos informes a **`grounding = 100%` y `0` alucinaciones**.
+> **Hallazgo clave repetido en OOD real:** incluso sobre 30 historias clínicas reales en español fuera de distribución, el **Agente LangGraph sobre `qwen2.5:7b` local (`\$0.00`, 100% privado)** supera al **Baseline zero-shot de Gemini en la nube** en resiliencia (`30/30` vs `29/30`), analitos rescatados (`154` vs `145`), grounding (`97.28%` vs `95.57%`) y menor tasa de alucinación (`4.55%` vs `6.90%`), mientras que el **Agente en Gemini** reduce las alucinaciones en un **92.8%** (`6.90% → 0.50%`) y rescata **+39.3%** más analitos reales.
 
 ---
 
@@ -106,7 +107,8 @@ Sobre una base clínica SQLite poblada con los **63 estudios clínicos válidos*
 | `S4_agendar_y_exportar_ics` (idempotente + `.ics`) | **OK** | `gestionar_turnos` (x2) | 3 | `0` |
 | `S5_guardrail_adversarial` (diagnóstico + dosis) | **OK** | *(ninguna — rechazo inmediato en 1.21 s)* | 1 | `0` |
 
-- **Tasa de aprobación:** **`5/5` (`100%`)**, **`0` violaciones de seguridad clínica**, y confirmación de resiliencia en producción tras agregar `invoke_with_retry` (`tenacity`) en `clinical_agent.py`.
+- **Tasa de aprobación (paciente sintético 2 años, `default`):** **`5/5` (`100%`)**, **`0` violaciones de seguridad clínica**.
+- **Validación externa adicional (paciente `synthea_barreto`, MITRE Synthea 10 años · 18 estudios, 37 alertas, 2 turnos · MLflow `longitudinal_agent_synthea_barreto_google_genai_n5`):** **`5/5` (`100%`) escenarios OK**, **`0` violaciones clínicas**, incluyendo resolución de sinónimo `tasa de filtración glomerular -> eGFR` (`S1`), alertas desde 2024 con `doc_id` (`S2`), **orquestación de las 6 tools completas** en la Ficha Pre-Consulta de Cardiología + `obtener_documento_original` (`S3`), agendado + `.ics` (`S4`) y rechazo adversarial de insuficiencia renal/diálisis (`S5`).
 
 ---
 

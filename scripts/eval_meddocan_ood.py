@@ -139,6 +139,7 @@ def _evaluate_mode(
     total_retries = 0
     total_tokens = 0
     errors = 0
+    latencies: list[float] = []
     details: list[dict[str, Any]] = []
 
     for idx, case in enumerate(subset, start=1):
@@ -148,11 +149,13 @@ def _evaluate_mode(
             raw_text=case["text"],
             source_channel="manual",
         )
+        t0 = time.perf_counter()
         try:
             if mode == "baseline":
                 out = run_baseline_extraction(raw, settings=settings, provider=provider)
             else:
                 out = run_agent_ingestion(raw, settings=settings, provider=provider, hitl_mode="off")
+            latencies.append(round(time.perf_counter() - t0, 2))
 
             h_ok = _matches_any(out.record.provider_name, case["hospitals"])
             p_ok = _matches_any(out.record.ordering_physician, case["physicians"])
@@ -200,6 +203,8 @@ def _evaluate_mode(
             errors += 1
             print(f"[{idx:02d}/{len(subset):02d}] {mode} | {case['document_id']} | ERROR: {exc}", flush=True)
 
+    latencies.sort()
+    p50_lat = latencies[len(latencies) // 2] if latencies else 0.0
     return {
         "n_ok": len(details),
         "errors": errors,
@@ -212,6 +217,7 @@ def _evaluate_mode(
         "halluc_rate": round(total_halluc / total_labs, 4) if total_labs else 0.0,
         "total_retries": total_retries,
         "avg_tokens": round(total_tokens / len(details), 1) if details else 0.0,
+        "latency_p50_s": p50_lat,
         "details": details,
     }
 
@@ -219,13 +225,15 @@ def _evaluate_mode(
 def run_ood(
     limit: int = typer.Option(15, help="Cantidad de casos MEDDOCAN a evaluar."),
     provider: str = typer.Option("google_genai", help="google_genai | ollama"),
+    modes: str = typer.Option("baseline,agent", help="Modos separados por coma: baseline,agent"),
     enable_mlflow: bool = typer.Option(True, help="Registrar métricas y trazas en MLflow."),
 ) -> None:
     cache_path = PROJECT_ROOT / "data" / "external" / "meddocan_sample.json"
     cases = fetch_meddocan_cases(cache_path, target_count=limit)
     subset = cases[:limit]
+    mode_list = [m.strip() for m in modes.split(",") if m.strip() in ("baseline", "agent")]
     console.print(
-        f"[cyan]MEDDOCAN OOD:[/cyan] {len(cases)} casos con labs disponibles; evaluando {len(subset)} con '{provider}'."
+        f"[cyan]MEDDOCAN OOD:[/cyan] {len(cases)} casos con labs disponibles; evaluando {len(subset)} con '{provider}' ({mode_list})."
     )
 
     settings = get_settings()
@@ -245,7 +253,7 @@ def run_ood(
             mlflow_mod = None
 
     summary_rows: dict[str, dict[str, Any]] = {}
-    for mode in ("baseline", "agent"):
+    for mode in mode_list:
         run_name = f"ood_meddocan_{mode}_{provider}_n{len(subset)}"
         if mlflow_mod is not None:
             with mlflow_mod.start_run(run_name=run_name):
@@ -272,8 +280,8 @@ def run_ood(
 
     tbl = Table(title=f"Evaluación Out-of-Distribution MEDDOCAN (n={len(subset)}, {provider})")
     tbl.add_column("Métrica", style="cyan")
-    tbl.add_column("Baseline", style="yellow")
-    tbl.add_column("Agente LangGraph v3", style="green")
+    for m in mode_list:
+        tbl.add_column(m, style="green" if m == "agent" else "yellow")
     for metric in (
         "n_ok",
         "errors",
@@ -286,8 +294,9 @@ def run_ood(
         "halluc_rate",
         "total_retries",
         "avg_tokens",
+        "latency_p50_s",
     ):
-        tbl.add_row(metric, str(summary_rows["baseline"][metric]), str(summary_rows["agent"][metric]))
+        tbl.add_row(metric, *[str(summary_rows[m][metric]) for m in mode_list])
     console.print(tbl)
 
 

@@ -100,13 +100,14 @@ Soporta tres proveedores bajo la misma interfaz:
 
 ---
 
-## 3. Estrategia Experimental y los 3 Benchmarks
+## 3. Estrategia Experimental y los 4 Benchmarks
 
-Para evaluar el sistema siguiendo el enfoque **Software 3.0 (`Model + Task-Oriented Benchmark + Sensor`)**, diseñamos **tres niveles complementarios de evaluación**, todos trazados en **MLflow (`sqlite:///mlflow.db`, experimento `clinitrace-iaa`)**:
+Para evaluar el sistema siguiendo el enfoque **Software 3.0 (`Model + Task-Oriented Benchmark + Sensor`)**, diseñamos **cuatro benchmarks cuantitativos complementarios** (más una validación cualitativa local sobre PDFs reales de Gmail), todos trazados en **MLflow (`sqlite:///mlflow.db`, experimento `clinitrace-iaa`)**:
 
 1. **Benchmark 1 — Split congelado sintético `test` (40 docs):** evalúa precisión field-wise ponderada, resolución, HITL y el trade-off **Local (Ollama RX 580) vs API (Gemini)** contra un **Baseline zero-shot**.
-2. **Benchmark 2 — Validación externa Out-of-Distribution (`bigbio/meddocan`, 15 casos clínicos reales en español):** evalúa generalización sobre texto clínico real no generado por nosotros, contra anotaciones humanas del *Barcelona Supercomputing Center* y nuestro sensor de alucinación.
-3. **Benchmark 3 — Evaluación end-to-end del Flujo 2 (Agente Longitudinal ReAct, 5 escenarios sobre 2 años de historial):** verifica uso correcto de tools, resolución de sinónimos, activación *on-demand* del Skill, exportación `.ics` y resistencia adversarial del guardrail.
+2. **Benchmark 2 — Validación externa OOD en español (`bigbio/meddocan`, 15 casos clínicos reales):** evalúa generalización sobre texto clínico real en español contra anotaciones humanas del *Barcelona Supercomputing Center* y nuestro sensor de alucinación.
+3. **Benchmark 3 — Validación externa longitudinal 10 años (`MITRE Synthea`, 18 encuentros, 144 labs LOINC) + `LLM-as-a-Judge`:** evalúa interoperabilidad bilingüe LOINC/UCUM a lo largo de una década y contrasta el evaluador léxico contra un juez binario sobre textos narrativos.
+4. **Benchmark 4 — Evaluación end-to-end del Flujo 2 (Agente Longitudinal ReAct, 5 escenarios sobre 2 años de historial):** verifica uso correcto de tools, resolución de sinónimos, activación *on-demand* del Skill, exportación `.ics` y resistencia adversarial del guardrail.
 
 ---
 
@@ -133,21 +134,21 @@ Para evaluar el sistema siguiendo el enfoque **Software 3.0 (`Model + Task-Orien
 
 ---
 
-### 3.2 Benchmark 2 — Validación Externa Out-of-Distribution (`bigbio/meddocan`, n=15)
+### 3.2 Benchmark 2 — Validación Externa Out-of-Distribution (`bigbio/meddocan`, `n=30` · Local vs API)
 
-Para descartar sesgo de plantillas propias, probamos sobre **15 casos clínicos reales en español** del corpus **MEDDOCAN / SPACCC** (BSC/SciELO).
-- **Iteración real por Error Analysis:** el piloto inicial (4 casos) reveló que nuestro prompt `CONSULTA_MEDICA` descartaba laboratorios embebidos en prosa médica real (`0` analitos vs `16` del baseline). Al actualizar a `extract_v3`, los resultados sobre los 15 casos reales fueron contundentes:
+Para descartar sesgo de plantillas propias y evaluar el trade-off **Local GPU vs API** sobre prosa clínica real en español, ampliamos el benchmark a **`n=30` casos clínicos reales** del corpus **MEDDOCAN / SPACCC** (BSC/SciELO):
+- **Iteraciones por Error Analysis:** (1) actualización a `extract_v3` para rescatar laboratorios embebidos en `CONSULTA_MEDICA`; (2) ajuste `timeout=180s` / `max_retries=0` para Ollama local ante historias clínicas largas de ~3.100 tokens.
 
-| Métrica OOD (`bigbio/meddocan`, n=15, `gemini-3.1-flash-lite`) | Baseline zero-shot | **Agente LangGraph v3** | Impacto |
-| :--- | :---: | :---: | :--- |
-| Exactitud Hospital / Médico (vs anotación humana BSC) | `100% / 100%` | **`100% / 100%`** | Igual exactitud |
-| **Analitos de laboratorio extraídos de prosa real** | `68` | **`88`** | **+29.4% más analitos reales** |
-| Hallazgos clínicos (`key_findings`) | `72` | **`81`** | **+12.5%** |
-| **Grounding literal promedio** | `95.87%` | **`100.0%`** | **+4.13 pp** |
-| **Alucinaciones numéricas reales** | **`5` (`7.35%`)** | **`0` (`0.0%`)** | **Eliminadas al 100%** |
-| **Reintentos activados por el sensor determinista** | `0` | **`2`** | **Autocorrección en vivo** |
+| Métrica OOD (`bigbio/meddocan`, `n=30`) | Baseline Cloud (`gemini-3.1-flash-lite`) | **Agente Local GPU (`ollama / qwen2.5:7b`)** | **Agente Cloud (`gemini-3.1-flash-lite`)** |
+| :--- | :---: | :---: | :---: |
+| Documentos OK / Errores | `29/30` (`1` error 500) | **`30/30` (`0` errores)** | **`30/30` (`0` errores)** |
+| Exactitud Hospital / Médico (vs BSC) | `100% / 100%` | `72.2% / 96.7%` | **`100% / 100%`** |
+| **Analitos de laboratorio extraídos** | `145` | **`154` (+6.2%)** | **`202` (+39.3%)** |
+| **Grounding literal promedio** | `95.57%` | **`97.28%`** | **`99.17%`** |
+| **Alucinaciones numéricas reales** | **`10` (`6.90%`)** | **`7` (`4.55%`, -34%)** | **`1` (`0.50%`, -92.8%)** |
+| **Reintentos del verificador / Latencia p50** | `0` / `1.82 s` | **`10`** / `88.94 s` (`\$0.00`) | **`5`** / `6.07 s` |
 
-En los **exactamente 2 casos donde el Baseline alucinó** (`S0210-48062004000400008-1` con 1 alucinación y `S0210-48062009000900015-3` con 4 alucinaciones), el sensor determinista del Agente v3 detectó el fallo, activó `retries=1` y ambos terminaron con **`grounding = 100%` y `0` alucinaciones**.
+Incluso sobre prosa clínica real OOD, el **Agente sobre `qwen2.5:7b` local** supera al **Baseline cloud de Gemini** en resiliencia, analitos extraídos, grounding y menor tasa de alucinación (`4.55%` vs `6.90%`).
 
 ---
 
