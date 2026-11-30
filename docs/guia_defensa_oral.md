@@ -56,3 +56,13 @@ Preparación táctica para preguntas individuales y técnicas de los docentes (*
 
 ### Q12. ¿Cómo usaron asistentes de IA durante el desarrollo y qué control humano mantuvieron?
 > **Respuesta (Consigna + Módulo 5 — Agentic Coding):** Trabajamos siguiendo el flujo *Explorar → Planificar (`SPEC.md`, ADRs) → Implementar → Verificar (`pytest` + `ruff` + MLflow) → Commitear*. Escribimos `AGENTS.md` con reglas explícitas de privacidad y seguridad clínica, definimos los contratos Pydantic y los sensores deterministas primero, y **ningún cambio en prompts o arquitectura se aceptó "a ojo"**: cada ajuste se midió en `dev`, se diagnosticó por *Error Analysis* y se validó finalmente en `test` congelado.
+
+---
+
+### 13. ¿Por qué el Flujo 1 es un grafo fijo y el Flujo 2 un agente ReAct? (Gradiente Agéntico)
+> **Respuesta:** Aplicamos el gradiente de autonomía de *Building Effective Agents* (Anthropic, 2024): **no usamos un agente libre para todo**. En el **Flujo 1 (Ingesta)** usamos un *workflow controlado* (`StateGraph`: ruteo → extracción → verificador determinista con loop ≤ 2 → `interrupt()` HITL → SQLite) porque escribir en una historia clínica exige máxima previsibilidad y cero improvisación. En el **Flujo 2 (Consulta Longitudinal)** sí usamos un *agente autónomo ReAct* (`agent ↔ tools → guardrail`, tope 8 pasos) sobre 6 tools aisladas por `patient_id` porque las preguntas del paciente son abiertas y requieren encadenar herramientas dinámicamente (validado `5/5 OK` tanto en el historial sintético de 2 años como en el paciente externo **MITRE Synthea de 10 años**).
+
+---
+
+### 14. ¿Qué pasó al escalar la validación externa MEDDOCAN a `n=30` comparando Gemini vs GPU local?
+> **Respuesta:** El hallazgo Software 3.0 se repitió sobre prosa clínica real en español: **Agente LangGraph sobre `qwen2.5:7b` local (`\$0.00`, RX 580, 100% privado)** volvió a superar al **Baseline zero-shot de Gemini en la nube** en resiliencia (`30/30` vs `29/30`), analitos rescatados (`154` vs `145`), grounding (`97.28%` vs `95.57%`) y menor tasa de alucinación (`4.55%` vs `6.90%`, 10 autocorrecciones). Y el **Agente en Gemini** bajó las alucinaciones un **92.8%** (`6.90% → 0.50%`) rescatando **+39.3%** más analitos (`202`). Al mismo tiempo, la corrida expuso honestamente los espacios de mejora en 7B local: `timeout=180s` (ya aplicado), latencia en textos de ~3.100 tokens (`p50 = 88.94 s`, mitigable con *Map-Reduce* `Send()`), y menor precisión en `Hospital` (`72.2%`, mitigable con mejor ruteo + HITL).

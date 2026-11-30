@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes del proyecto se registran aquí.
 
+## [0.5.2] - 2026-11-30
+### Added & Improved
+- **MEDDOCAN OOD escalado a `n=30` (Local GPU vs API Cloud en MLflow):** evaluación comparativa 3-way sobre 30 casos clínicos reales en español (`bigbio/meddocan`): Agente Gemini (`30/30`, `202` analitos +39.3%, `0.50%` alucinación = -92.8% vs Baseline `6.90%`) y **Agente Local GPU (`Ollama qwen2.5:7b` RX 580, `\$0.00`)** (`30/30`, `154` analitos, `97.28%` grounding, `4.55%` alucinación, superando al Baseline cloud también en OOD real).
+- **Resiliencia Ollama en textos largos (`src/clinitrace/llm.py`):** ajuste a `timeout=180s` y `max_retries=0` tras diagnosticar cortes en informes de ~3.100 tokens en RX 580 (`30/30` sin errores).
+- **Benchmark 4 (Agente Longitudinal ReAct) sobre paciente externo Synthea (`scripts/eval_longitudinal_agent.py --patient-id synthea_barreto`):** **`5/5` (`100%`) escenarios OK** sobre 10 años de historial real externo (`2017–2026`), orquestando las **6 tools completas** (Skill `ficha-preconsulta` + `obtener_documento_original`, `eGFR`, `.ics` y guardrail con `0` violaciones).
+- **Documentación y Defensa:** agregado diagrama Mermaid vertical del Flujo 2 + Gradiente Agéntico en `INFORME_TECNICO_CLINITRACE.md`, guía ejecutiva `docs/GUIA_ESTADO_ACTUAL_CLINITRACE.md`, Q13–Q14 en `docs/guia_defensa_oral.md` y Slide 8 actualizada en `Presentacion_TP_IAA_CliniTrace.pptx`.
+
 ## [0.5.1] - 2026-11-29
 ### Added
 - **LLM-as-a-Judge binario para textos narrativos (`src/clinitrace/evaluation/judge.py`, `scripts/eval_narrative_judge.py`):** rúbrica binaria ciega (`clinical_completeness`, `factual_faithfulness`, `clinical_safety`) con `cohen_kappa()` y caché en disco, comparada contra el evaluador léxico en MLflow sobre Synthea (`77.8% -> 100.0%`, `0.9583`) y `test` (`test_cons_028/031: 0.790 -> 1.000`, `0.9838`), manteniendo `100%` fidelidad y seguridad.

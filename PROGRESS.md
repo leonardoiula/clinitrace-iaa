@@ -1,6 +1,6 @@
 # PROGRESS.md — Estado de Sesión (CliniTrace · TP IAA 2026)
 
-**Última actualización:** 2026-11-29 (`v0.5.1`)  
+**Última actualización:** 2026-11-30 (`v0.5.2`)  
 **Repositorio GitHub (privado):** `https://github.com/leonardoiula/clinitrace-iaa` (`main`)
 
 ---
@@ -18,10 +18,10 @@
   - Agente Gemini: `95.0%` resueltos (`0.9845`), fechas `100.0%`, `\$0.000286/doc`.
   - Agente + HITL Gemini: `95.0%` resueltos (`0.9895`), metadata `100.0%`, pendientes HITL `0.0%`, `\$0.000360/doc`.
   - Agente Local Ollama (`qwen2.5:7b` RX 580): `94.9%` resueltos sobre válidos (`0.9570`), `0.0%` alucinación, `\$0.00`, 100% privado (supera al Baseline cloud).
-- [x] **Validación Externa OOD (`bigbio/meddocan`, 15 casos clínicos reales en español · MLflow):** mejora `extract_v3` elevó analitos extraídos de `68` a `88` (+29,4%), `100%` hospital/médico vs anotaciones BSC y **redujo alucinaciones reales de `7,35%` (5) a `0,0%` (0)** con 2 autocorrecciones del loop verificador.
+- [x] **Validación Externa OOD (`bigbio/meddocan`, `n=30` casos clínicos reales · Local GPU vs API · MLflow):** Agente Gemini (`30/30`, `202` analitos +39.3%, `0.50%` alucinación = -92.8% vs Baseline `6.90%`) y **Agente Local GPU (`Ollama qwen2.5:7b` RX 580, `timeout=180s`, `\$0.00`)** (`30/30`, `154` analitos, `97.28%` grounding, `4.55%` alucinación, superando al Baseline cloud también en OOD real).
 - [x] **Validación Externa Longitudinal 10 Años (`MITRE Synthea`, 18 encuentros, 144 labs LOINC · MLflow):** upgrade bilingüe LOINC/UCUM + fix Unicode micro (`µ → μ`) llevó **Lab F1 de `0.677/0.823` a `1.000`**, **Canon Match `100%` (`144/144`)**, **Unit Match `100%`**, `0.0%` alucinaciones. Perfil `José Luis Barreto` cargado en `data/runtime/clinitrace.db`.
 - [x] **LLM-as-a-Judge Binario (`judge.py`, `eval_narrative_judge.py` · MLflow):** rúbrica binaria ciega + `cohen_kappa()` sobre textos narrativos confirmó `100%` fidelidad y seguridad clínica (`Synthea: 77.8% -> 100.0%`, `test: 92.5% -> 100.0%`).
-- [x] **Validación Longitudinal End-to-End (Flujo 2 · 63 estudios 2025–2026 · MLflow):** **5/5 escenarios OK** (`evolucion_biomarcador` por sinónimo, alertas 2026, activación *on-demand* de Skill `ficha-preconsulta` con 5 tools, agenda `.ics` y guardrail adversarial con `0` violaciones).
+- [x] **Validación Longitudinal End-to-End (Flujo 2 · Doble Validación · MLflow):** **5/5 escenarios OK** sobre historial sintético de 2 años (`63` estudios) **y 5/5 escenarios OK** sobre paciente externo **MITRE Synthea de 10 años (`synthea_barreto`)** orquestando las **6 tools completas** (Skill `ficha-preconsulta` + `obtener_documento_original`, `.ics` y guardrail con `0` violaciones).
 - [x] **Validación Real Local (Gmail → `data/private/`, gitignored):** `estudio_patologia.pdf` (3 págs) procesado 100% offline con Ollama (`grounding=100%`, HITL disparado correctamente).
 - [x] **UX Frontline (`v0.5.0`–`v0.5.1`):** soporte multi-paciente (`patient_id`), vault de originales + visor lado a lado, **calendario mensual visual** en Agenda y **carga por carpeta local** con inventario de archivos no procesables (`.zip`, `.dcm`).
 - [x] **Entregables de Defensa:** `docs/GUIA_ESTADO_ACTUAL_CLINITRACE.md`, `docs/INFORME_TECNICO_CLINITRACE.md`, `docs/Presentacion_TP_IAA_CliniTrace.pptx` (11 slides + 2 gráficos), `docs/Mapa_Proyecto_CliniTrace.pdf`, `docs/resultados_experimentos.md`, `docs/antecedentes.md`, `docs/presentacion_iaa_clinitrace.md` y `docs/guia_defensa_oral.md` (12 Q&A).

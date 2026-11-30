@@ -1,9 +1,9 @@
-# CliniTrace — Guía Completa del Estado Actual (`v0.5.1`)
+# CliniTrace — Guía Completa del Estado Actual (`v0.5.2`)
 
 **Autor:** Leonardo Iula  
 **Materia:** Inteligencia Artificial Agéntica (Maestría en Explotación de Datos y Descubrimiento del Conocimiento — UBA, 2026)  
 **Repositorio GitHub:** `https://github.com/leonardoiula/clinitrace-iaa` (`main`)  
-**Fecha de corte:** 29 de noviembre de 2026  
+**Fecha de corte:** 30 de noviembre de 2026  
 **Estado de calidad:** `41/41` tests `pytest` en verde · `ruff check` limpio · **0 archivos privados en Git**
 
 ---
@@ -79,6 +79,12 @@ Todos los experimentos están registrados en `sqlite:///mlflow.db` (experimento 
 | **4** | **LLM-as-a-Judge Binario** (`judge.py`) | 19 docs narrativos (Synthea + `test`) | Synthea Agente: **`77.8% → 100.0%`** (`0.9583`); `test` Agente: **`92.5% → 100.0%`** (`0.9838`, corrigiendo `test_cons_028/031`), **`100%` fidelidad/seguridad**. | Confirmó que los falsos negativos narrativos eran sesgo léxico frente a paráfrasis y traducciones EN→ES; incluye `cohen_kappa()` para calibración humana. |
 | **5** | **Agente Longitudinal ReAct** (Flujo 2) | 63 estudios sintéticos (2 años) + **18 estudios Synthea (10 años)** | **`5/5` OK en Valeria Mendoza** y **`5/5` OK en José Luis Barreto (Synthea externo)**, `0` violaciones clínicas. | En Synthea externo (`S3`), orquestó **las 6 tools completas** (Skill `ficha-preconsulta` + `obtener_documento_original`), resolvió `eGFR`, exportó `.ics` y rechazó diagnóstico/diálisis. |
 | **6** | **Validación Real Gmail** (100% local) | `data/private/` (gitignored), Ollama `qwen2.5:7b` | `8/10` mails médicos resultaron ruido; informe de patología (3 págs) logró **`grounding = 100%`** y disparó HITL correctamente. | Protocolo de 6 págs motivó `load_raw_document_pages()` para extracción página por página en modelos 7B. |
+
+### Conclusiones Principales y Espacios Reales de Mejora
+- **Tesis Software 3.0 validada por partida doble:** tanto en `test` sintético (`0.9570` vs `0.9437`) como en **MEDDOCAN OOD real (`n=30`)** (`4.55%` vs `6.90%` alucinación; `154` vs `145` analitos; `30/30` vs `29/30`), **un modelo abierto local de 7B dentro del grafo verificado supera al Baseline zero-shot de Gemini en la nube**.
+- **Sensores deterministas a costo `\$0.00`:** el verificador redujo alucinaciones en un **92.8%** en Gemini (`6.90% → 0.50%`) y **34%** en Ollama, y el normalizador LOINC/UCUM elevó Lab F1 a **`1.000`** sin tokens extra.
+- **Generalización del Flujo 2 (Agente Longitudinal):** **`5/5` (`100%`)** tanto en el historial sintético de 2 años como en el paciente externo **MITRE Synthea de 10 años**, con **`0` violaciones clínicas**.
+- **Espacios de mejora identificados:** (1) afinar `ROUTER_SYSTEM_PROMPT` para que 7B local no clasifique historias clínicas con labs embebidos como `LABORATORIO` (`hospital_acc = 72.2%`); (2) descarte duro en producción de cualquier analito con `val_ok=False` sin aprobación HITL; (3) **Map-Reduce con `Send()`** en LangGraph para bajar la latencia p50 local (`88.94 s` en textos de ~3.100 tokens); (4) anotación humana (~20 notas) para calibrar `cohen_kappa()` con un juez *cross-family*.
 
 ---
 
