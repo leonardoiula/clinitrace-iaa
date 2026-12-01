@@ -62,7 +62,7 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000
 - **Mapa navegable en PDF (links locales y GitHub):** [docs/Mapa_Proyecto_CliniTrace.pdf](docs/Mapa_Proyecto_CliniTrace.pdf)
 - Especificación del sistema e hipótesis: [SPEC.md](SPEC.md)
 - Reporte experimental (`test` congelado · Local vs API · OOD · Juez): [docs/resultados_experimentos.md](docs/resultados_experimentos.md)
-- Presentación PowerPoint final (11 slides + gráficos): [docs/Presentacion_TP_IAA_CliniTrace.pptx](docs/Presentacion_TP_IAA_CliniTrace.pptx)
+- Presentación PowerPoint final (12 slides + gráficos): [docs/Presentacion_TP_IAA_CliniTrace.pptx](docs/Presentacion_TP_IAA_CliniTrace.pptx)
 - Guion de presentación oral (15 min) y guía de defensa (12 Q&A): [docs/presentacion_iaa_clinitrace.md](docs/presentacion_iaa_clinitrace.md) · [docs/guia_defensa_oral.md](docs/guia_defensa_oral.md)
 - Revisión de mercado y literatura científica: [docs/antecedentes.md](docs/antecedentes.md)
 - Reglas para agentes de código: [AGENTS.md](AGENTS.md)

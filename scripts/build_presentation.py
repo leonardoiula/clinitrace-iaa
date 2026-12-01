@@ -202,7 +202,7 @@ def _add_header(slide, title: str, subtitle: str, page_num: int) -> None:
     ft = slide.shapes.add_textbox(Inches(0.6), Inches(7.05), Inches(12.1), Inches(0.3))
     ftf = ft.text_frame
     fp = ftf.paragraphs[0]
-    fp.text = f"CliniTrace · TP Integrador IA Agéntica (UBA 2026) · Slide {page_num}/10"
+    fp.text = f"CliniTrace · TP Integrador IA Agéntica (UBA 2026) · Slide {page_num}/12"
     fp.font.size = Pt(9.5)
     fp.font.color.rgb = MUTED
     fp.alignment = PP_ALIGN.RIGHT
@@ -414,8 +414,8 @@ def build_pptx(chart1: Path, chart2: Path) -> Path:
     _set_bg(s4, BG_LIGHT)
     _add_header(
         s4,
-        "3. Datos Verificados: Generador Sintético v2 + Validación Real Local",
-        "Reproducibilidad total sin exponer PHI + validación cualitativa sobre estudios reales de Gmail",
+        "3. Datos Verificados: 3 Fuentes Complementarias + Validación Real Local",
+        "Generador sintético congelado + dos corpus clínicos públicos externos + PDFs reales 100% offline",
         4,
     )
     _add_card(
@@ -424,15 +424,15 @@ def build_pptx(chart1: Path, chart2: Path) -> Path:
         1.35,
         6.1,
         5.4,
-        "Generador Sintético Argentino Evaluado (seed=42)",
+        "1. Generador Sintético Argentino v2 (seed=42)",
         [
             "70 documentos con partición congelada: dev (30, fechas 2025) y test (40, fechas 2026) con 0 solapamiento exacto (auditado automáticamente).",
             "5 categorías: Laboratorio (32), Imagen/Estudio (12), Consulta (10), Turno (9), Ruido/Facturación trampa (7).",
-            "9 plantillas heterogéneas: tablas 'Actual vs Anterior', paneles multipágina de 10 analitos, comas decimales y facturas que nombran 'TSH/Hemograma' sin resultados.",
-            "162 analitos (37% fuera de rango), 16 docs con ruido tipo OCR y 23 docs con metadata faltante + respuesta simulada del paciente para medir HITL.",
+            "9 plantillas heterogéneas: tablas 'Actual vs Anterior', paneles multipágina de 10 analitos, comas decimales y facturas trampa.",
+            "162 analitos (37% alterados), 16 docs con ruido OCR y 23 docs con metadata faltante + contexto simulado del paciente para medir HITL.",
         ],
         accent=NAVY,
-        font_size=12,
+        font_size=11.8,
     )
     _add_card(
         s4,
@@ -440,39 +440,38 @@ def build_pptx(chart1: Path, chart2: Path) -> Path:
         1.35,
         5.7,
         5.4,
-        "Validación Externa Real (MEDDOCAN + Gmail Local)",
+        "2. Corpus Públicos Externos + Validación Gmail Local",
         [
-            "Benchmark OOD sobre 15 casos clínicos reales en español (bigbio/meddocan · BSC/SciELO · MLflow):",
-            "  → Piloto destapó punto ciego en CONSULTA_MEDICA → refinamiento extract_v3.",
-            "  → Agente v3: 88 analitos reales (+29.4% vs 68 baseline), 100% hospital/médico vs humanos, y 0% alucinaciones (vs 7.35% / 5 alucinaciones del baseline; 2 retries automáticos).",
-            "Prueba real 100% local (data/private/, Ollama 7B): Anatomía Patológica (3 págs) → grounding 100% + HITL automático; CentraLab (6 págs) motivó load_raw_document_pages().",
+            "MEDDOCAN / SPACCC (bigbio/meddocan · BSC/SciELO): 30 casos clínicos reales en español con anotaciones humanas de hospitales y médicos (evaluado Local GPU vs API).",
+            "MITRE Synthea (EHR/FHIR LOINC): 18 encuentros reales multi-año (2017–2026, 144 mediciones LOINC con Ground Truth exacto) de José Luis Barreto (2do paciente en vivo).",
+            "Validación cualitativa 100% local (data/private/, Ollama 7B): 8/10 mails médicos eran ruido; Patología (3 págs) → grounding 100% + HITL; CentraLab (6 págs) motivó load_raw_document_pages().",
         ],
         accent=TEAL,
-        font_size=12,
+        font_size=11.8,
     )
 
-    # --- SLIDE 5: ARQUITECTURA ---
+    # --- SLIDE 5: ARQUITECTURA FLUJO 1 (WORKFLOW CONTROLADO) ---
     s5 = prs.slides.add_slide(blank)
     _set_bg(s5, BG_LIGHT)
     _add_header(
         s5,
-        "4. Arquitectura: Graph Engineering (LangGraph) + Agente Longitudinal",
-        "Profundización en 3 áreas: Orquestación/HITL/Tools · Evaluación/MLflow/Guardrails · Inferencia Local vs API",
+        "4. Arquitectura — Flujo 1: Workflow Controlado de Ingesta (LangGraph)",
+        "Gradiente Agéntico: secuencia fija por código + sensores Software 1.0 + HITL interrupt() para máxima precisión",
         5,
     )
 
     # Diagrama de flujo visual Flujo 1
     steps = [
         ("1. parse_and_route", "Clasifica 5 cat.\nDescarta ruido", NAVY),
-        ("2. extract_structured", "Schema Pydantic\n+ source_quote", BLUE),
-        ("3. verify_normalize", "Sensor Soft 1.0\nGrounding + loop≤2", AMBER),
-        ("4. human_review", "LangGraph interrupt()\nContexto natural", TEAL),
-        ("5. persist_record", "SQLite idempotente\nsha256 + .ics", NAVY),
+        ("2. extract_structured", "Pydantic v2\n+ source_quote", BLUE),
+        ("3. verify_normalize", "Soft 1.0: LOINC\nGrounding + loop≤2", AMBER),
+        ("4. human_review", "LangGraph interrupt()\nMetadata / paciente", TEAL),
+        ("5. persist_record", "SQLite idempotente\npatient_id + Vault", NAVY),
     ]
     left_x = 0.55
     for idx, (st_title, st_desc, col) in enumerate(steps):
         box = s5.shapes.add_shape(
-            MSO_SHAPE.ROUNDED_RECTANGLE, Inches(left_x), Inches(1.5), Inches(2.2), Inches(1.55)
+            MSO_SHAPE.ROUNDED_RECTANGLE, Inches(left_x), Inches(1.45), Inches(2.2), Inches(1.55)
         )
         box.fill.solid()
         box.fill.fore_color.rgb = col
@@ -494,7 +493,7 @@ def build_pptx(chart1: Path, chart2: Path) -> Path:
 
         if idx < len(steps) - 1:
             arr = s5.shapes.add_shape(
-                MSO_SHAPE.RIGHT_ARROW, Inches(left_x + 2.25), Inches(2.1), Inches(0.28), Inches(0.32)
+                MSO_SHAPE.RIGHT_ARROW, Inches(left_x + 2.25), Inches(2.05), Inches(0.28), Inches(0.32)
             )
             arr.fill.solid()
             arr.fill.fore_color.rgb = MUTED
@@ -504,42 +503,124 @@ def build_pptx(chart1: Path, chart2: Path) -> Path:
     _add_card(
         s5,
         0.55,
-        3.35,
+        3.3,
         6.0,
-        3.45,
-        "Flujo 2 — Agente Longitudinal ReAct + 6 Tools + Skill",
+        3.5,
+        "Sensores Deterministas Software 1.0 (0% LLM)",
         [
-            "6 Tools aisladas por patient_id: buscar_estudios, evolucion_biomarcador, listar_fuera_de_rango, gestionar_turnos (.ics), obtener_documento_original y leer_skill_ficha_preconsulta.",
-            "Skill curada (SKILL.md, 6 secciones): carga on-demand con índice de archivos originales y citas literales del médico. Validado 5/5 escenarios OK en MLflow (0 violaciones).",
-            "Guardrail clínico post-generación + aislamiento multi-paciente + vault local de archivos.",
+            "normalization.py: unifica sinónimos AR + LOINC/UCUM (Tirotrofina→TSH, Glomerular filtration rate→eGFR, 10*3/uL→x10^3/uL, µ→u) y recalcula flags matemáticamente.",
+            "verifier.py: valida grounding literal de números (regex con bordes de dígitos) y citas source_quote; bloquea diagnóstico/prescripción y dispara loop ≤2 o interrupt() HITL.",
+            "storage.py: SQLite multi-paciente idempotente (sha256) + Vault local de archivos originales.",
         ],
-        accent=TEAL,
+        accent=AMBER,
         font_size=11.3,
     )
     _add_card(
         s5,
         6.8,
-        3.35,
+        3.3,
         5.95,
-        3.45,
-        "Observabilidad, Caché e Inferencia Dual",
+        3.5,
+        "Capa Dual de Inferencia (llm.py) + MLflow Tracing",
         [
-            "MLflow Tracing (sqlite:///mlflow.db): árbol de spans LangGraph, tokens, latencia p50/p95 y costo por documento resuelto.",
-            "Capa dual en llm.py: Gemini API (with_structured_output + tenacity) vs Ollama local (response_format=json_object en Radeon RX 580 Vulkan).",
-            "Prefix caching preservado (system prompts y catálogo de tools inmutables; verificado en logs de Ollama: 509/735 tokens cacheados).",
+            "Desacopla los grafos del motor: un solo flag alterna Gemini API (with_structured_output + tenacity) vs Ollama local (qwen2.5:7b, response_format=json_object, RX 580 Vulkan).",
+            "Caché determinista en disco (.cache/llm/) + prefix caching preservado (509/735 tokens cacheados en Ollama).",
+            "MLflow Tracing (sqlite:///mlflow.db): spans LangGraph, tokens, latencia p50/p95 y costo por documento resuelto.",
         ],
         accent=BLUE,
-        font_size=11.5,
+        font_size=11.3,
     )
 
-    # --- SLIDE 6: RESULTADOS TEST (CHART 1 + TABLA) ---
+    # --- SLIDE 6 (NUEVA): ARQUITECTURA FLUJO 2 (REACT + 6 TOOLS + SKILL + BENCHMARK 4) ---
+    s_f2 = prs.slides.add_slide(blank)
+    _set_bg(s_f2, BG_LIGHT)
+    _add_header(
+        s_f2,
+        "5. Arquitectura — Flujo 2: Agente Autónomo ReAct, 6 Tools y Skill",
+        "Gradiente Agéntico: en consulta abierta el LLM decide qué tools encadenar (tope 8 pasos) + guardrail obligatorio",
+        6,
+    )
+
+    # Diagrama de flujo visual Flujo 2
+    f2_steps = [
+        ("Consulta Usuario", "Sobre patient_id\nactivo en SQLite", NAVY),
+        ("1. agent (LLM ReAct)", "Decide tools o\nrespuesta final", BLUE),
+        ("2. tools (ToolNode)", "Ejecuta 6 Tools\n(bucle ≤ 8 pasos)", TEAL),
+        ("3. guardrail (Soft 1.0)", "Bloqueo clínico +\naviso obligatorio", RED_SOFT),
+        ("Respuesta Trazable", "Con doc_id y\narchivos fuente", NAVY),
+    ]
+    left_x = 0.55
+    for idx, (st_title, st_desc, col) in enumerate(f2_steps):
+        box = s_f2.shapes.add_shape(
+            MSO_SHAPE.ROUNDED_RECTANGLE, Inches(left_x), Inches(1.45), Inches(2.2), Inches(1.55)
+        )
+        box.fill.solid()
+        box.fill.fore_color.rgb = col
+        box.line.fill.background()
+        btf = box.text_frame
+        btf.word_wrap = True
+        p0 = btf.paragraphs[0]
+        p0.text = st_title
+        p0.font.size = Pt(11.8)
+        p0.font.bold = True
+        p0.font.color.rgb = WHITE
+        p0.alignment = PP_ALIGN.CENTER
+        p1 = btf.add_paragraph()
+        p1.text = st_desc
+        p1.font.size = Pt(10.3)
+        p1.font.color.rgb = WHITE if col in (TEAL, RED_SOFT) else TEAL_LIGHT
+        p1.alignment = PP_ALIGN.CENTER
+        p1.space_before = Pt(6)
+
+        if idx < len(f2_steps) - 1:
+            arr_shape = MSO_SHAPE.LEFT_RIGHT_ARROW if idx == 1 else MSO_SHAPE.RIGHT_ARROW
+            arr = s_f2.shapes.add_shape(
+                arr_shape, Inches(left_x + 2.24), Inches(2.05), Inches(0.30), Inches(0.32)
+            )
+            arr.fill.solid()
+            arr.fill.fore_color.rgb = TEAL if idx == 1 else MUTED
+            arr.line.fill.background()
+        left_x += 2.52
+
+    _add_card(
+        s_f2,
+        0.55,
+        3.3,
+        6.1,
+        3.5,
+        "6 Tools Propias (tools.py) + Skill Curada (SKILL.md)",
+        [
+            "Todas escritas a medida con contratos Pydantic y patient_id sellado por closure (aislamiento total):",
+            "1) buscar_estudios  2) evolucion_biomarcador (sinónimos + deltas)  3) listar_fuera_de_rango  4) gestionar_turnos (agenda + .ics)  5) obtener_documento_original (texto íntegro + vault).",
+            "6) leer_skill_ficha_preconsulta: carga on-demand .agents/skills/ficha-preconsulta/SKILL.md (protocolo de 6 secciones sin inflar el prompt base).",
+        ],
+        accent=TEAL,
+        font_size=11.3,
+    )
+    _add_card(
+        s_f2,
+        6.9,
+        3.3,
+        5.85,
+        3.5,
+        "Benchmark 4 — Validación E2E Doble en MLflow (10/10 OK)",
+        [
+            "Paciente sintético (Valeria Mendoza · 2 años, 63 estudios): 5/5 escenarios OK, 0 violaciones clínicas (Tirotrofina→TSH, alertas 2026, Skill, .ics, guardrail).",
+            "Paciente externo (José Luis Barreto · MITRE Synthea 10 años, 18 estudios): 5/5 escenarios OK, 0 violaciones clínicas.",
+            "En S3 (Ficha Cardiología), el agente orquestó autónomamente las 6 tools completas (Skill + obtener_documento_original) en 6 pasos.",
+        ],
+        accent=NAVY,
+        font_size=11.3,
+    )
+
+    # --- SLIDE 7: RESULTADOS TEST (CHART 1 + TABLA) ---
     s6 = prs.slides.add_slide(blank)
     _set_bg(s6, BG_LIGHT)
     _add_header(
         s6,
-        "5. Evaluación Congelada sobre test (40 docs · MLflow Tracing)",
+        "6. Benchmark 1 — Split Congelado test (40 docs · MLflow Tracing)",
         "H1, H2 y H3 validadas empíricamente — 0.0% de alucinación numérica en todas las corridas",
-        6,
+        7,
     )
     s6.shapes.add_picture(str(chart1), Inches(0.5), Inches(1.25), width=Inches(7.7))
 
@@ -560,14 +641,14 @@ def build_pptx(chart1: Path, chart2: Path) -> Path:
         font_size=11.5,
     )
 
-    # --- SLIDE 7: ECONOMÍA, LOCAL VS API Y HITL (CHART 2) ---
+    # --- SLIDE 8: ECONOMÍA, LOCAL VS API Y HITL (CHART 2) ---
     s7 = prs.slides.add_slide(blank)
     _set_bg(s7, BG_LIGHT)
     _add_header(
         s7,
-        "6. Economía del Sistema: Local (RX 580) vs API Cloud y Costo del HITL",
+        "7. Economía del Sistema: Local (RX 580) vs API Cloud y Costo del HITL",
         "Medido en tokens y dólares por documento resuelto (no por llamada aislada)",
-        7,
+        8,
     )
     s7.shapes.add_picture(str(chart2), Inches(0.5), Inches(1.25), width=Inches(8.4))
 
@@ -588,14 +669,14 @@ def build_pptx(chart1: Path, chart2: Path) -> Path:
         font_size=11.5,
     )
 
-    # --- SLIDE 8: VALIDACIÓN EXTERNA OOD (MEDDOCAN + MITRE SYNTHEA) ---
+    # --- SLIDE 9: VALIDACIÓN EXTERNA OOD (MEDDOCAN + MITRE SYNTHEA) ---
     s_ood = prs.slides.add_slide(blank)
     _set_bg(s_ood, BG_LIGHT)
     _add_header(
         s_ood,
-        "7. Validación Externa OOD: MEDDOCAN (Español) + MITRE Synthea (10 años LOINC)",
-        "Dos corpus clínicos públicos independientes + iteraciones reales guiadas por Error Analysis en MLflow",
-        8,
+        "8. Benchmarks 2 y 3 — Validación Externa OOD: MEDDOCAN (n=30) + Synthea (10 años)",
+        "Dos corpus clínicos públicos independientes + ciclos de Error Analysis (v2→v3, v0→v1) en MLflow",
+        9,
     )
     _add_card(
         s_ood,
@@ -632,14 +713,14 @@ def build_pptx(chart1: Path, chart2: Path) -> Path:
         font_size=11.8,
     )
 
-    # --- SLIDE 9: ANÁLISIS HONESTO DE FALLAS ---
+    # --- SLIDE 10: ANÁLISIS HONESTO DE FALLAS ---
     s8 = prs.slides.add_slide(blank)
     _set_bg(s8, BG_LIGHT)
     _add_header(
         s8,
-        "8. Análisis Honesto de Fallas y Límites del Evaluador",
-        "Qué falló sobre test y Synthea, por qué ocurrió y qué aprendimos de cada caso",
-        9,
+        "9. Análisis Honesto de Fallas, LLM-as-a-Judge y Espacios de Mejora",
+        "Qué falló en test, MEDDOCAN y Synthea, qué ya corregimos y qué queda por mejorar",
+        10,
     )
     _add_card(
         s8,
@@ -686,14 +767,14 @@ def build_pptx(chart1: Path, chart2: Path) -> Path:
         font_size=11.5,
     )
 
-    # --- SLIDE 10: RELATO DEL DESARROLLO CON AGENTES ---
+    # --- SLIDE 11: RELATO DEL DESARROLLO CON AGENTES ---
     s9 = prs.slides.add_slide(blank)
     _set_bg(s9, BG_LIGHT)
     _add_header(
         s9,
-        "9. Relato Real del Desarrollo con Agentes (Bloqueos y Pivotes)",
+        "10. Relato Real del Desarrollo con Agentes (Bloqueos y Pivotes)",
         "Agentic Coding con SPEC.md, AGENTS.md, 3 ADRs, SKILL.md, pytest (41 tests) y ruff en cada commit",
-        10,
+        11,
     )
     blocks = [
         (
@@ -721,14 +802,14 @@ def build_pptx(chart1: Path, chart2: Path) -> Path:
     for (bt, bd, col), (lx, ty) in zip(blocks, positions, strict=True):
         _add_card(s9, lx, ty, 5.9, 2.55, bt, [bd], accent=col, font_size=12.5)
 
-    # --- SLIDE 11: DEMO EN VIVO Y PRÓXIMOS PASOS ---
+    # --- SLIDE 12: DEMO EN VIVO Y PRÓXIMOS PASOS ---
     s10 = prs.slides.add_slide(blank)
     _set_bg(s10, BG_LIGHT)
     _add_header(
         s10,
-        "10. Demo Reproducible, Ingeniería y Próximos Pasos",
+        "11. Demo Reproducible, Ingeniería y Próximos Pasos",
         "Repositorio Dockerizado, CLI + Streamlit (2 pacientes) + MLflow UI (4 benchmarks) listos en README",
-        11,
+        12,
     )
     _add_card(
         s10,

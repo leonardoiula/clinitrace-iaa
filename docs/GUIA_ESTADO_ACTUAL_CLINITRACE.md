@@ -93,7 +93,7 @@ Todos los experimentos están registrados en `sqlite:///mlflow.db` (experimento 
 - **Esta guía ejecutiva:** `docs/GUIA_ESTADO_ACTUAL_CLINITRACE.md`
 - **Informe Técnico Detallado:** `docs/INFORME_TECNICO_CLINITRACE.md`
 - **Reporte Experimental completo:** `docs/resultados_experimentos.md`
-- **Presentación final (11 slides + gráficos):** `docs/Presentacion_TP_IAA_CliniTrace.pptx`
+- **Presentación final (12 slides + gráficos):** `docs/Presentacion_TP_IAA_CliniTrace.pptx`
 - **Guion oral (15 min) y Defensa (12 Q&A):** `docs/presentacion_iaa_clinitrace.md` · `docs/guia_defensa_oral.md`
 - **Mapa visual navegable en PDF:** `docs/Mapa_Proyecto_CliniTrace.pdf`
 - **Artefactos de Agentic Coding:** `SPEC.md`, `AGENTS.md`, `CHANGELOG.md`, `docs/adr/0001..0003`, `.agents/skills/ficha-preconsulta/SKILL.md`
